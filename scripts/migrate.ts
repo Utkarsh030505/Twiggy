@@ -3,11 +3,13 @@ import { readFile } from "node:fs/promises";
 import postgres from "postgres";
 import { PostgresSaver } from "@langchain/langgraph-checkpoint-postgres";
 import { required } from "../lib/db";
+import { databaseConfig } from "../lib/database-config";
+import { Pool } from "pg";
 
 run(async () => {
-  const url = required("MIGRATION_DATABASE_URL");
-  const admin = postgres(url, { max: 1, onnotice: () => {} });
-  const saver = PostgresSaver.fromConnString(url, { schema: "twiggy_graph" });
+  const config = databaseConfig(required("MIGRATION_DATABASE_URL"), "migration");
+  const admin = postgres(config.connectionString, { ssl: config.ssl, max: 1, onnotice: () => {} });
+  const saver = new PostgresSaver(new Pool({ ...config, max: 1 }), undefined, { schema: "twiggy_graph" });
   try {
     const migration = await readFile("db/001_foundation.sql", "utf8");
     await admin.begin(async tx => { await tx.unsafe(migration).simple(); });

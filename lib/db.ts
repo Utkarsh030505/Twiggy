@@ -1,4 +1,5 @@
 import postgres from "postgres";
+import { databaseConfig } from "./database-config";
 
 export type Tx = postgres.TransactionSql;
 
@@ -11,9 +12,12 @@ export function required(name: string) {
 let connection: postgres.Sql | undefined;
 
 export function db() {
-  return connection ??= postgres(required("DATABASE_URL"), {
-    max: 3, prepare: false, idle_timeout: 15, connect_timeout: 8,
+  if (connection) return connection;
+  const { connectionString, ssl } = databaseConfig(required("DATABASE_URL"), "runtime");
+  connection = postgres(connectionString, {
+    ssl, max: 3, prepare: false, max_pipeline: 1, idle_timeout: 15, connect_timeout: 8,
   });
+  return connection;
 }
 
 export function asOwner<T>(owner: string, work: (tx: Tx) => Promise<T>) {

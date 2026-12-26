@@ -1,28 +1,30 @@
 # Twiggy Genie
 
-**Phase 1 · Local development · Submission deadline 27 December 2026**
+**Phase 1 · Local web app with hosted Supabase · Submission deadline 27 December 2026**
 
 Twiggy Genie will let customers in six Indian cities search menus, edit a cart, approve an order and track simulated delivery through the web chat or an MCP client.
 
-**Current status, 26 December.** Signup, login, saved food preferences, a repeatable catalogue import, fresh evaluation accounts and the authenticated MCP `get_menu` tool run locally. A LangGraph test verifies recovery from a saved interrupt in another process. The ordering workflow, other seven tools, Genie chat and scored evaluations are scheduled for later phases. The owner will handle deployment. No public endpoint is advertised yet.
+**Current status, 26 December.** The local app now uses hosted Supabase. The catalogue contains 120 restaurants and 3,000 dishes in six cities. The hosted database passed account isolation, authenticated MCP `get_menu` and LangGraph recovery tests. Full signup and login passed against local Auth. Hosted signup requires email verification and remains to be tested with an inbox. Ordering, the other seven tools, Genie chat and scored evaluations are pending. The owner will deploy the web app later.
 
 The stack uses Next.js 16 and TypeScript on Node.js 24 LTS, LangGraph, Supabase Postgres and Auth, the official MCP TypeScript SDK v2 and Google's Gen AI SDK with `gemini-3.5-flash-lite`. The hosting plan uses Vercel Hobby and Supabase Free.
 
 ## Open the prepared Windows workspace
 
-From the Twiggy project folder, run `node .local/start.mjs` and open [Twiggy Genie](http://127.0.0.1:3585). This machine's private launcher starts the local database and Auth service if needed and runs Next.js with the pinned Node release. If the app is already listening, open the link directly. Use a fictional email, a unique demo password and a fictional address. Local signup requires no email verification. Save your preferences, reload and sign out to try another account.
+Open [Twiggy Genie](http://127.0.0.1:3585). If the server is stopped, run `node .local/start.mjs` from the Twiggy folder. The launcher uses the pinned Node release and the project's existing `.env`. The hosted database is already initialized. No setup or seed command is needed for normal use.
 
-The private `.local/` directory contains machine-specific tools and data. It and `.env.local` are excluded from Git and Vercel uploads. Do not share either. The portable setup below is for a fresh checkout.
+Hosted signup requires an inbox that can receive the project's confirmation email. Use a unique demo password and fictional delivery details. Check [Supabase email delivery restrictions](https://supabase.com/docs/guides/auth/auth-smtp) before inviting judges. The evaluation token endpoint works without email.
+
+Keep `.env` and the machine-specific `.local/` directory private. Both are excluded from Git and Vercel uploads. The local integration tests use a separate database and Auth service.
 
 ## Setup from a fresh checkout
 
 1. Use Node 24.24.0 and `npm ci`. Copy the organizer's unchanged `twiggy_genie_v1` directory to the repository root. The dataset stays out of Git pending publication permission.
-2. Prepare a local Supabase stack with password signup enabled. Set up a separate demo project or database for tests. For an isolated local demo, enable automatic email confirmation. Copy `.env.example` to `.env.local` and supply the Supabase URL, publishable key and migration owner's connection string. Keep credentials server-side.
-3. Run `npm run db:migrate`. This creates the private `twiggy` and `twiggy_graph` schemas, access policies, the `twiggy_runtime` group and LangGraph tables. Provision a non-owner PostgreSQL login with membership in `twiggy_runtime`, no superuser or RLS bypass, and a strong unique password. Set `DATABASE_URL` to that login. Reserve `MIGRATION_DATABASE_URL` for local administrative commands.
-4. Run `npm run db:seed` twice. Each run should report 120 restaurants, 3,000 dishes and 430 spice-zero items. The schema and seed commands are repeatable.
+2. Copy `.env.example` to `.env` if absent. Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` from the same project. From [Supabase Connect](https://supabase.com/docs/guides/database/connecting-to-postgres), set `MIGRATION_DATABASE_URL` to the owner connection on port 5432. Use direct access where IPv6 works or the session pooler for IPv4. Percent-encode passwords in connection strings.
+3. Run `npm run db:migrate`. This creates the private `twiggy` and `twiggy_graph` schemas, policies, the `twiggy_runtime` group and LangGraph tables. For a new project create a [Postgres login](https://supabase.com/docs/guides/database/postgres/roles) named `twiggy_server` with a unique generated password and default unprivileged settings. As owner, run `GRANT twiggy_runtime TO twiggy_server;` once. Do not grant ownership, superuser, role creation, database creation or RLS bypass.
+4. Set `DATABASE_URL` to the transaction pooler on port 6543 with username `twiggy_server.<project-ref>` and that login's password. Keep the host and database from the dashboard. Run `npm run db:seed` twice, then `npm run check:db`. Expect 120 restaurants, 3,000 dishes, 430 spice-zero items and successful permission checks.
 5. Run `npm run dev` and open [localhost](http://localhost:3000). Phase 1 works without a Gemini key. For a production build use `npm run build` and `npm start`.
 
-The hosted Supabase project is separate. Connecting it to GitHub does not supply local runtime credentials. For a future deployment keep the migration owner, local Auth secret and database dumps out of the web environment.
+The SQL drivers enforce certificate and hostname verification for hosted connections using the bundled public [Supabase root CA](db/supabase-root-2021.crt). Supply plain connection URLs without additional options. See [SSL configuration](ARCHITECTURE.md#database-connections). Keep `MIGRATION_DATABASE_URL` out of the deployed app. Set only the restricted database URL, Supabase URL and publishable key, and server-side Gemini settings when needed.
 
 ## When Genie will ask for help
 
@@ -85,7 +87,7 @@ For a planned smoke test, get the menu for `R085`, add one `D2114` and view the 
 
 ## Verification and release information
 
-Local checks use the official MCP client 2.6.0, MCP Inspector 2.21.0, PostgreSQL 17.12 and Supabase Auth built locally from v2.200.0. [Testing](TESTING.md) records commands and limitations. Hosted integration and the live Gemini call remain unverified.
+The official MCP client 2.6.0 and MCP Inspector 2.21.0 passed against the local server backed by hosted PostgreSQL 17.12. One synthetic Gemini request returned the expected function call. [Testing](TESTING.md) separates local, hosted and pending release checks.
 
 **Evaluation results are pending.** Run at least 25 of the 40 supplied cases end to end. Publish the release commit and date, model, case IDs, task success, constraint violations, average tool calls, latency, token usage, billed cost where known, estimated equivalent cost and individual failures. [Testing and scoring rules](TESTING.md) define how to handle missing menu items and incomplete runs.
 

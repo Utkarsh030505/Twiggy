@@ -2,18 +2,34 @@
 
 **Plan v1.1 · Updated 26 December 2026.** The acceptance checks below apply to the [four project phases](PROJECT_PLAN.md). Only the Phase 1 checks listed here have been performed.
 
+## Phase 1 hosted results
+
+On 26 December 2026, the local production build used the main `.env` and hosted Supabase PostgreSQL 17.12. No public web deployment was involved.
+
+| Check | Evidence |
+| --- | --- |
+| SSL and roles | The direct owner and transaction-pooler clients both negotiated TLS 1.3 with certificate and hostname verification. The runtime login inherited `twiggy_runtime` without superuser, role creation, database creation, replication or RLS bypass. |
+| `npm run db:migrate`, `npm run db:seed` | Both commands passed twice. Six cities, 120 restaurants, 3,000 dishes and 430 spice-zero items. |
+| `npm run check:db` | Matched every field by ID with both JSON sources, converting paise back to rupees. Confirmed six active owner policies, denied restaurant descriptions, no private schema usage for API roles, and 12 concurrent owner transactions without identity leakage. Also passed on local Postgres. |
+| `npm run check:checkpoint` | Two fresh accounts had separate profiles and carts. Cross-owner update and conversation lookup failed. A fresh process resumed the original question exactly once and retained quantity two. |
+| `npm run check:mcp -- http://127.0.0.1:3585` | Official client passed token, schema, normal menu, injected description and missing menu checks. Inspector CLI also discovered `get_menu` and fetched R001 through the same local server. |
+| Hosted Auth | Publishable key accepted. Email signup enabled and confirmation required. Invalid login rejected and anonymous profile request returned 401. Confirmed-email signup and successful hosted login remain untested. |
+| `npm run check:gemini` | Earlier credential check returned `get_menu` with R001 using `gemini-3.5-flash-lite`. One synthetic request used 79 tokens. No additional model calls during database setup. |
+
+`check:db` reads the catalogue using the owner connection and probes permissions with the app connection. It requires both URLs and the original dataset. Checkpoint and MCP checks create synthetic evaluation accounts with one-hour tokens. These checks do not place orders. Public deployment, load testing and scored intents remain pending.
+
 ## Phase 1 local results
 
 | Check | Result on 26 December |
 | --- | --- |
 | `npm run lint`, `npm run typecheck`, `npm run build` | Passed locally on Node 24.24.0. |
-| `npm test` | 22 Vitest tests passed for input validation, origin handling, token endpoint errors and missing credentials. |
+| `npm test` | 27 Vitest tests passed for input validation, origin handling, token endpoint errors, missing credentials, TLS and hosted role configuration. |
 | `npm run db:migrate`, `npm run db:seed` | Repeated successfully on PostgreSQL 17.12. Verified 120 restaurants, 3,000 dishes and all 430 spice-zero dishes. |
 | `npm run check:checkpoint` | Passed. Two evaluation users saw isolated profiles and empty carts. A different owner failed thread resolution. A second Node process recovered the exact question, resumed with D0001 and retained the quantity of two without repeating preparation. |
 | `npm run check:mcp -- http://127.0.0.1:3585` | Passed locally. Checked bearer failures, fresh credentials, schemas, R001, injected R007 and missing R999. MCP Inspector CLI 2.21.0 also listed the tool and fetched R001. |
 | `npm run test:e2e` | One Playwright scenario passed against real local Supabase Auth and PostgreSQL. It exercised two accounts, profile editing, reload, sign-out, protected profile access and login. Reviewed desktop and mobile screenshots. |
 
-Run the browser test after building, with a local-only database and Auth server set to auto-confirm fictional email accounts. Install Chromium with `npx playwright install chromium` or provide `CHROMIUM_PATH`. The test starts its own web server on port 3586. No Gemini requests, hosted tests, load tests or scored intent evaluations were run.
+Run the browser test after building, with local database and Auth URLs supplied in the test process and automatic confirmation for fictional accounts. The test refuses hosted URLs. Install Chromium with `npx playwright install chromium` or provide `CHROMIUM_PATH`. The test starts its own web server on port 3586.
 
 ## 1. Data checks before writing application code
 

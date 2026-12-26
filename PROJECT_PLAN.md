@@ -2,7 +2,7 @@
 
 **Project plan v1.1 · 23 December 2026 · Submission due 27 December 2026**
 
-**Status · 26 December 2026.** The project owner authorized Phase 1 and requested local-only development through the remaining phases. Phase 1 is implemented and verified locally. The owner will deploy after implementation. No push, cloud database change, deployment, Gemini request or scored evaluation has been made.
+**Status · 26 December 2026.** Phase 1 is implemented. The owner authorized hosted Supabase setup while keeping the web app local. The private catalogue, restricted login, TLS connections and checkpoint recovery are verified. One Gemini tool-call check passed. No push, public deployment or scored evaluation has taken place. Phase 2 awaits approval.
 
 All times are in India Standard Time. The original 20:00 release target on 26 December has passed. The exact organizer cutoff on 27 December remains unknown. The original estimates leave 25 hours for Phases 2–4, which is a deadline risk. Prioritize mandatory work, retain the 25-case evaluation floor and defer optional polish.
 
@@ -75,7 +75,7 @@ The original estimate was **32 focused hours** for one developer. The dates belo
 
 ## Phase 1 · Foundation and identity
 
-**Local milestone completed 26 December.** See [test evidence](TESTING.md#phase-1-local-results) and [local setup](README.md#open-the-prepared-windows-workspace). Phase 2 is pending.
+**Phase 1 infrastructure verified 26 December.** See [hosted results](TESTING.md#phase-1-hosted-results), [local results](TESTING.md#phase-1-local-results) and [workspace instructions](README.md#open-the-prepared-windows-workspace). Phase 2 is pending.
 
 1. **Setup and integration checks · 2 h.** Verify the brief unlock time, public repository eligibility and hosting access. Select a compatible patched Node 24 release for MCP Inspector, pin dependencies and commit the lockfile. Check the public HTTP route and one Gemini function call with synthetic input once access is available.
 2. **Profiles and catalogue · 4 h.** Establish the database schema, repeatable seed import, signup, login and profiles. Implement `POST /api/eval/token` and the first authenticated `get_menu` call through `/mcp`.
@@ -89,7 +89,9 @@ The original estimate was **32 focused hours** for one developer. The dates belo
 - [x] Use Inspector to list tools and look up `R001` locally. Reject a missing or invalid bearer.
 - [x] Restore the same question in a new process. Reject a different account attempting to resolve the thread.
 - [x] Record the local verification and identify deferred integrations.
-- [ ] Deferred to model integration with owner-provided key and permission for an external call. Run `npm run check:gemini` using synthetic input.
+- [x] Verify a synthetic `get_menu` function call using the supplied Gemini key.
+- [x] Initialize hosted Supabase, verify the restricted login and TLS, compare every catalogue record and retest isolation, checkpoints and MCP.
+- [ ] Verify hosted email delivery, confirmed signup and successful login using an authorized test inbox before release.
 - [ ] Deferred to the owner's deployment. Repeat Inspector checks on the public URL and verify repository timing.
 
 ## Phases 2–4 · Ordering, Genie and release
@@ -138,9 +140,9 @@ Carry the four-call evaluation cap across the entire case, including clarificati
 
 | When | Input | Why it matters |
 | --- | --- | --- |
-| Before publishing | Brief unlock, exact cutoff and timezone, and dataset redistribution rules | Owner supplied [Utkarsh030505/Twiggy](https://github.com/Utkarsh030505/Twiggy). Remote eligibility and contents have not been checked. The dataset stays local. |
-| Owner-managed deployment | Configure Vercel and the existing Supabase project once implementation is complete | Hosted connections and public URLs are outside the current local run. Keep secrets out of Git. |
-| Live model integration | Configure the Gemini key privately and check the available quota | The model and limits are known. Leave this unset during offline development. |
+| Before publishing | Brief unlock, exact cutoff and timezone, and dataset redistribution rules | Owner supplied [Utkarsh030505/Twiggy](https://github.com/Utkarsh030505/Twiggy). Remote eligibility and contents remain unchecked. Source files stay out of Git. Catalogue rows are stored in private Supabase tables. |
+| Owner-managed deployment | Configure Vercel, Auth redirect URLs and email delivery | Hosted Postgres is ready. Supply the restricted URL and runtime keys privately. Exclude migration credentials. |
+| Live model integration | Confirm remaining quota before the scored run | The supplied key passed one synthetic function call. |
 | Before submission | Organizer submission URL and judging window, if available | Confirm the right destination and how long the deployment must remain available. |
 
 No paid upgrade, new API subscription or domain purchase is assumed. If access is delayed, catalogue checks, rule tests and local protocol tests can continue. External verification and live Gemini scores must wait for real access.

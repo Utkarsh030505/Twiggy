@@ -2,7 +2,7 @@
 
 **Plan v1.1 · Phase 1 update, 26 December 2026.** Genie will use LangGraph for TypeScript to manage Human-in-the-Loop (HITL) decisions. The human is the signed-in customer. Gemini interprets requests, LangGraph decides which step runs next, and commerce enforces the rules. See the [decision log](TRADEOFFS.md) for alternatives and risks.
 
-## Implemented locally
+## Implemented in Phase 1
 
 | Boundary | Phase 1 behavior |
 | --- | --- |
@@ -12,7 +12,21 @@
 | MCP | The SDK v2 HTTP handler checks bearer credentials on each request. Only `get_menu` is registered. The application login has no permission to read the restaurant description column. |
 | HITL foundation | The private thread mapping and PostgreSQL saver are in place. A test graph pauses and resumes across processes. The production conversation and decision flow belongs to Phase 3. |
 
-The following sections describe the complete target design, including the remaining seven tools, order tables and decision handling. The hosted project has not been changed.
+### Database connections
+
+The app runs locally against hosted Supabase. Server code and scripts read the root `.env`. The database roles and connection paths are separate.
+
+| Work | Connection | Privileges |
+| --- | --- | --- |
+| Schema migration, checkpoint setup, seeding and source comparison | `MIGRATION_DATABASE_URL` via direct PostgreSQL on 5432 | Owner. Keep this credential out of web deployments. |
+| Profile, token, cart, menu and conversation mapping | `DATABASE_URL` via transaction pooler on 6543 | `twiggy_server` inherits `twiggy_runtime`. Up to three postgres.js connections per process, with prepared statements and query pipelining disabled. |
+| LangGraph runtime | Same restricted login and pooler, separate node-postgres pool | Up to two connections per saver. The application resolves an owner-scoped conversation before accessing private checkpoint data. The login cannot modify checkpoint migrations. |
+
+[Shared database configuration](lib/database-config.ts) enforces TLS on hosted connections. Both drivers verify the server name and the certificate chain against [Supabase Root 2021 CA](db/supabase-root-2021.crt). The CA is public and expires on 26 April 2031. Review it on provider rotation. Only loopback development connections use plaintext. This is client-side verification. The project's separate [SSL enforcement setting](https://supabase.com/docs/guides/platform/ssl-enforcement) was unchanged.
+
+Six commerce tables use row-level security. The server sets the verified owner inside each transaction, so a reused connection cannot carry that identity into another request. Credential lookup uses a separate transaction-scoped digest. Checkpoint payloads rely on the server's private thread mapping. Keep the runtime password secret because database access alone can set the owner context.
+
+The following sections describe the complete target design, including the remaining seven tools, order tables and decision handling.
 
 ## 1. Components and trust boundaries
 
@@ -173,7 +187,7 @@ Ask one question at a time. A model's confidence score alone never triggers a pr
 
 ## 10. Durable state and reloading
 
-Use `PostgresSaver` from `@langchain/langgraph-checkpoint-postgres` in a private schema on the existing Supabase project. Run `checkpointer.setup()` under migration privileges during deployment setup. Compile the graph with this saver. Isolate its database role and bound its connection pool alongside commerce connections. Verify both with the intended serverless pooler.
+Use `PostgresSaver` from `@langchain/langgraph-checkpoint-postgres` in the private `twiggy_graph` schema. The migration runs `checkpointer.setup()` under owner privileges. The Phase 1 fixture verified both runtime pools through the hosted transaction pooler. Compile the Genie graph with the same saver and reuse the pool across requests.
 
 | Where | State kept there |
 | --- | --- |

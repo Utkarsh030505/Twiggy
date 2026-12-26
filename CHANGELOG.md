@@ -8,7 +8,10 @@ Record user-visible changes, contract changes, safety decisions, migrations and 
 - Added repeatable PostgreSQL migrations, catalogue seeding, restricted database access and independent carts for evaluation accounts.
 - Added `POST /api/eval/token` and authenticated Streamable HTTP at `/mcp` with typed `get_menu`. Checked R001 in MCP Inspector.
 - Verified a LangGraph interrupt and recovery in a fresh process using PostgreSQL checkpoints. Recorded [test results](TESTING.md#phase-1-local-results).
-- Configured the owner-provided Git remote locally. No push, deployment, hosted database update or Gemini usage. Deployment is reserved for the owner after all phases.
+- Initialized hosted Supabase and verified both migrations and catalogue imports twice. Added a read-only `check:db` command to compare source records, verify privileges and exercise concurrent transactions.
+- Configured the restricted `twiggy_server` login in the private root `.env`. Added shared certificate and hostname verification to both PostgreSQL drivers and disabled query pipelining for the transaction pooler.
+- Verified one synthetic Gemini function call and repeated checkpoint recovery, MCP client and Inspector checks using the hosted database. See [hosted results](TESTING.md#phase-1-hosted-results).
+- Configured the owner-provided Git remote locally. No push or public web deployment. The owner will deploy after all phases.
 
 ## Unreleased · 23 December 2026
 

@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import postgres from "postgres";
 import { z } from "zod";
 import { required } from "../lib/db";
+import { databaseConfig } from "../lib/database-config";
 import { allergens, cities } from "../lib/profile";
 
 const rating = z.number().min(0).max(5);
@@ -34,7 +35,8 @@ run(async () => {
     throw new Error("Duplicate IDs or incomplete city/menu coverage");
   }
 
-  const sql = postgres(required("MIGRATION_DATABASE_URL"), { max: 1 });
+  const { connectionString, ssl } = databaseConfig(required("MIGRATION_DATABASE_URL"), "migration");
+  const sql = postgres(connectionString, { ssl, max: 1 });
   try {
     await sql.begin(async tx => {
       await tx`insert into twiggy.restaurants ${tx(restaurants)}
