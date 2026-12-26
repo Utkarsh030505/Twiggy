@@ -1,0 +1,8 @@
+.env*
+.local
+.agents
+twiggy_genie_v1
+test-results
+playwright-report
+coverage
+*.log
