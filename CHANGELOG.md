@@ -4,6 +4,14 @@ Record user-visible changes, contract changes, safety decisions, migrations and 
 
 ## Unreleased · 26 December 2026
 
+### Phase 2
+
+- Added seven MCP tools and menu filters. Enforced owner, restaurant, diet, allergen, spending and ETA checks in commerce.
+- Applied migration 002 locally and to hosted Supabase. Added atomic cart edits, optional replay receipts, revocable previews, high-value review and unique orders.
+- Added time-based tracking and early cancellation. Verified the eight-tool flow with Inspector and the official SDK. See [Phase 2 results](TESTING.md#phase-2-results).
+
+### Phase 1
+
 - Implemented local signup, login, sign-out and profile editing with Supabase Auth. Added responsive account screens and a custom noodle bowl illustration.
 - Added repeatable PostgreSQL migrations, catalogue seeding, restricted database access and independent carts for evaluation accounts.
 - Added `POST /api/eval/token` and authenticated Streamable HTTP at `/mcp` with typed `get_menu`. Checked R001 in MCP Inspector.

@@ -46,6 +46,7 @@ run(async () => {
       has_table_privilege('twiggy.dishes','update') as catalogue_write,
       has_table_privilege('twiggy_graph.checkpoint_migrations','update') as migrations,
       row_security_active('twiggy.profiles') and row_security_active('twiggy.carts')
+        and row_security_active('twiggy.orders') and row_security_active('twiggy.edit_receipts')
         and row_security_active('twiggy.users') and row_security_active('twiggy.credentials')
         and row_security_active('twiggy.cart_lines') and row_security_active('twiggy.conversations') as isolated
       from pg_roles where rolname=current_user`;

@@ -1,6 +1,21 @@
 # Twiggy Genie test and evaluation plan
 
-**Plan v1.1 · Updated 26 December 2026.** The acceptance checks below apply to the [four project phases](PROJECT_PLAN.md). Only the Phase 1 checks listed here have been performed.
+**Plan v1.1 · Updated 26 December 2026.** The acceptance checks below apply to the [four project phases](PROJECT_PLAN.md). Results below cover Phases 1 and 2.
+
+## Phase 2 results
+
+Verified on 26 December with Node 24.24.0 and PostgreSQL 17.12.
+
+| Check | Result |
+| --- | --- |
+| TypeScript, ESLint, production build, Vitest | Passed. 42 tests including diet, alias, quantity and simulator boundaries. The local two-account Playwright regression also passed. |
+| `npm run check:commerce` | Passed on loopback Postgres only. Creates synthetic accounts, changes their timestamps and profile revisions and refuses remote URLs. Verified ₹272 and 19 minutes, rejected diet, peanut, closed, mixed and budget cases, failed swap rollback, replay, revocation, stale and expired confirmations, owner isolation and one success in two concurrent placements. |
+| High-value and status checks | ₹2,000 received normal confirmation. ₹2,100 required a matching amount and rotated ID. The original ID failed placement. Verified cancellation and all subsequent simulator milestones with controlled timestamps. |
+| MCP Inspector CLI 2.21.0 | Called each of the eight tools against a local database. D2114 produced a ₹272 order, tracked as PLACED and then CANCELLED. |
+| `npm run check:mcp -- http://127.0.0.1:3585` | Passed on the local production server with hosted Supabase and separately with local Postgres. Tested bearer rejection, eight schemas, all eight injected menus, safety blocks, preview, placement, replay, tracking and cancellation. Creates a simulated order. |
+| `npm run check:db` | Hosted catalogue still matches both JSON files. Eight owner policies active, restricted login and concurrent transactions passed. |
+
+Run migrations before these tests. The Phase 1 results below describe the earlier versions of the scripts. Live conversation approval, scored intents, production latency and the public URL remain unverified.
 
 ## Phase 1 hosted results
 

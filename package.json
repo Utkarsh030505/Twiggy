@@ -15,6 +15,7 @@
     "db:migrate": "tsx scripts/migrate.ts",
     "db:seed": "tsx scripts/seed.ts",
     "check:db": "tsx scripts/check-db.ts",
+    "check:commerce": "tsx scripts/check-commerce.ts",
     "check:gemini": "tsx scripts/check-gemini.ts",
     "check:checkpoint": "tsx scripts/check-checkpoint.ts",
     "check:mcp": "tsx scripts/check-mcp.ts",

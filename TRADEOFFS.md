@@ -2,6 +2,14 @@
 
 **23 December 2026 · Plan v1.1.** The project owner approved option A and then requested resumable Human-in-the-Loop (HITL) decisions with LangGraph. This changes D08 and adds D15–D18. The public MCP contract and commerce safeguards remain unchanged.
 
+## Phase 2 decisions · 26 December 2026
+
+**D23.** A cart has one current preview. Another preview invalidates older IDs even in a different tab. The customer may need to repeat confirmation, but the server can check one snapshot under the cart lock. Order lines are frozen inside the order JSON. Future item-level analytics may need a separate reporting view.
+
+**D24.** The simulator calculates milestones on demand from stored timestamps. This avoids background workers. Phase 3 can poll the same status function for chat updates. The 90-second demo clock runs separately from the estimated delivery minutes.
+
+**D25.** Cart replay protection requires a client operation ID or an expected revision. Identical unkeyed additions count as separate requests. A line holds at most 100 units. A swap can replace one line with a new dish while preserving quantity. Profile restrictions always apply.
+
 ## Stack comparison
 
 | Choice | Development and maintenance | Extensibility | Main delivery risk |

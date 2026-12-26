@@ -11,8 +11,10 @@ run(async () => {
   const admin = postgres(config.connectionString, { ssl: config.ssl, max: 1, onnotice: () => {} });
   const saver = new PostgresSaver(new Pool({ ...config, max: 1 }), undefined, { schema: "twiggy_graph" });
   try {
-    const migration = await readFile("db/001_foundation.sql", "utf8");
-    await admin.begin(async tx => { await tx.unsafe(migration).simple(); });
+    for (const file of ["001_foundation.sql", "002_commerce.sql"]) {
+      const migration = await readFile("db/" + file, "utf8");
+      await admin.begin(async tx => { await tx.unsafe(migration).simple(); });
+    }
     await saver.setup();
     await admin`grant select, insert, update, delete on all tables in schema twiggy_graph to twiggy_runtime`;
     await admin`revoke all on twiggy_graph.checkpoint_migrations from twiggy_runtime`;

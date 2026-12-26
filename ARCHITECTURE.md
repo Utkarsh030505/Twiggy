@@ -1,15 +1,15 @@
 # Twiggy Genie architecture
 
-**Plan v1.1 · Phase 1 update, 26 December 2026.** Genie will use LangGraph for TypeScript to manage Human-in-the-Loop (HITL) decisions. The human is the signed-in customer. Gemini interprets requests, LangGraph decides which step runs next, and commerce enforces the rules. See the [decision log](TRADEOFFS.md) for alternatives and risks.
+**Plan v1.1 · Phase 2 update, 26 December 2026.** Genie will use LangGraph for TypeScript to manage Human-in-the-Loop (HITL) decisions. The human is the signed-in customer. Gemini interprets requests, LangGraph decides which step runs next, and commerce enforces the rules. See the [decision log](TRADEOFFS.md) for alternatives and risks.
 
-## Implemented in Phase 1
+## Implemented through Phase 2
 
 | Boundary | Phase 1 behavior |
 | --- | --- |
 | Web identity | Next.js routes under `/api/auth` call Supabase Auth for signup, login and logout. `GET` and `PUT /api/profile` use a server-validated session. Browser mutations require the same origin. |
 | Data | The repeatable migration creates private catalogue, user, profile, token, cart and conversation tables. A restricted runtime login accesses private rows within owner-scoped transactions. Both web and evaluation profiles use the city centroid for the current simulated coordinates. |
 | Test identity | `POST /api/eval/token` creates a fresh user, profile and empty cart in one transaction. Store only a SHA-256 digest of a random 32-byte bearer, with a one-hour expiry. Limit issuance to 120 requests per minute per bucket. Local requests share one bucket. |
-| MCP | The SDK v2 HTTP handler checks bearer credentials on each request. Only `get_menu` is registered. The application login has no permission to read the restaurant description column. |
+| MCP | The SDK v2 HTTP handler checks bearer credentials on each request. Eight typed tools call the internal TypeScript commerce API in `lib/menu.ts`, `lib/cart.ts` and `lib/orders.ts`. The application login has no permission to read the restaurant description column. |
 | HITL foundation | The private thread mapping and PostgreSQL saver are in place. A test graph pauses and resumes across processes. The production conversation and decision flow belongs to Phase 3. |
 
 ### Database connections
@@ -24,9 +24,15 @@ The app runs locally against hosted Supabase. Server code and scripts read the r
 
 [Shared database configuration](lib/database-config.ts) enforces TLS on hosted connections. Both drivers verify the server name and the certificate chain against [Supabase Root 2021 CA](db/supabase-root-2021.crt). The CA is public and expires on 26 April 2031. Review it on provider rotation. Only loopback development connections use plaintext. This is client-side verification. The project's separate [SSL enforcement setting](https://supabase.com/docs/guides/platform/ssl-enforcement) was unchanged.
 
-Six commerce tables use row-level security. The server sets the verified owner inside each transaction, so a reused connection cannot carry that identity into another request. Credential lookup uses a separate transaction-scoped digest. Checkpoint payloads rely on the server's private thread mapping. Keep the runtime password secret because database access alone can set the owner context.
+Eight commerce tables use row-level security. The server sets the verified owner inside each transaction, so a reused connection cannot carry that identity into another request. Credential lookup uses a separate transaction-scoped digest. Checkpoint payloads rely on the server's private thread mapping. Keep the runtime password secret because database access alone can set the owner context.
 
-The following sections describe the complete target design, including the remaining seven tools, order tables and decision handling.
+### Phase 2 storage and concurrency
+
+[Migration 002](db/002_commerce.sql) stores one pending preview on the cart. Issuing a preview rotates its ID. An edit, explicit server-side revocation or successful order clears it. Cart operations lock the owner cart, take a shared transaction advisory lock against catalogue seeding and lock the profile for reading. Each edit validates the proposed lines before replacement. A removal remains possible after an item becomes unavailable. The last removal resets request restrictions.
+
+An optional operation ID binds an edit request to its original result in `edit_receipts`. Use `view_cart` to refresh after a retry. Checkout compares a fresh snapshot with the stored JSON, checks expiry again at insertion, then clears the cart in the same transaction. Each order holds immutable line, address and price snapshots plus placement and optional cancellation timestamps. Status and milestone times derive from database time at read, so no worker or timer must survive a restart.
+
+The following sections include the target design for later Genie decisions, feedback and model usage.
 
 ## 1. Components and trust boundaries
 

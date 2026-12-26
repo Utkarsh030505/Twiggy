@@ -1,10 +1,10 @@
 # Twiggy Genie
 
-**Phase 1 · Local web app with hosted Supabase · Submission deadline 27 December 2026**
+**Phase 2 · Local web app with hosted Supabase · Submission deadline 27 December 2026**
 
 Twiggy Genie will let customers in six Indian cities search menus, edit a cart, approve an order and track simulated delivery through the web chat or an MCP client.
 
-**Current status, 26 December.** The local app now uses hosted Supabase. The catalogue contains 120 restaurants and 3,000 dishes in six cities. The hosted database passed account isolation, authenticated MCP `get_menu` and LangGraph recovery tests. Full signup and login passed against local Auth. Hosted signup requires email verification and remains to be tested with an inbox. Ordering, the other seven tools, Genie chat and scored evaluations are pending. The owner will deploy the web app later.
+**Current status, 26 December.** All eight MCP tools support simulated ordering across 120 restaurants and 3,000 dishes in six cities. The web interface currently manages accounts and profiles. Genie chat, scored evaluations and public deployment remain pending. Full signup and login passed against local Auth. Hosted signup requires email verification and remains to be tested with an inbox.
 
 The stack uses Next.js 16 and TypeScript on Node.js 24 LTS, LangGraph, Supabase Postgres and Auth, the official MCP TypeScript SDK v2 and Google's Gen AI SDK with `gemini-3.5-flash-lite`. The hosting plan uses Vercel Hobby and Supabase Free.
 
@@ -22,7 +22,7 @@ Keep `.env` and the machine-specific `.local/` directory private. Both are exclu
 2. Copy `.env.example` to `.env` if absent. Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` from the same project. From [Supabase Connect](https://supabase.com/docs/guides/database/connecting-to-postgres), set `MIGRATION_DATABASE_URL` to the owner connection on port 5432. Use direct access where IPv6 works or the session pooler for IPv4. Percent-encode passwords in connection strings.
 3. Run `npm run db:migrate`. This creates the private `twiggy` and `twiggy_graph` schemas, policies, the `twiggy_runtime` group and LangGraph tables. For a new project create a [Postgres login](https://supabase.com/docs/guides/database/postgres/roles) named `twiggy_server` with a unique generated password and default unprivileged settings. As owner, run `GRANT twiggy_runtime TO twiggy_server;` once. Do not grant ownership, superuser, role creation, database creation or RLS bypass.
 4. Set `DATABASE_URL` to the transaction pooler on port 6543 with username `twiggy_server.<project-ref>` and that login's password. Keep the host and database from the dashboard. Run `npm run db:seed` twice, then `npm run check:db`. Expect 120 restaurants, 3,000 dishes, 430 spice-zero items and successful permission checks.
-5. Run `npm run dev` and open [localhost](http://localhost:3000). Phase 1 works without a Gemini key. For a production build use `npm run build` and `npm start`.
+5. Run `npm run dev` and open [localhost](http://localhost:3000). The commerce tools work without a Gemini key. For a production build use `npm run build` and `npm start`.
 
 The SQL drivers enforce certificate and hostname verification for hosted connections using the bundled public [Supabase root CA](db/supabase-root-2021.crt). Supply plain connection URLs without additional options. See [SSL configuration](ARCHITECTURE.md#database-connections). Keep `MIGRATION_DATABASE_URL` out of the deployed app. Set only the restricted database URL, Supabase URL and publishable key, and server-side Gemini settings when needed.
 
@@ -74,7 +74,7 @@ In [MCP Inspector](https://modelcontextprotocol.io/docs/tools/inspector), choose
 
 ### Release tool contract
 
-Only `get_menu` is available in Phase 1. This table lists the complete target.
+All eight tools use the bearer token. Never include a user ID in tool inputs.
 
 | Step | Tools |
 | --- | --- |
@@ -83,7 +83,18 @@ Only `get_menu` is available in Phase 1. This table lists the complete target.
 | Review and approve | `preview_order`, `place_order` |
 | Follow or cancel | `track_order`, `cancel_order` |
 
-For a planned smoke test, get the menu for `R085`, add one `D2114` and view the expected ₹272 cart. Preview it, obtain explicit user consent and pass the returned `confirmation_id` to placement. Track the resulting order. Test early cancellation with a separate order. A missing, expired or reused confirmation must never create a new order.
+### Try an order in Inspector
+
+Use the Bengaluru test profile above. The following calls simulate delivery without payment.
+
+1. Call `search_restaurants` with `{"veg":true,"min_spice":4,"max_price":299,"max_eta_minutes":30}`. Other filters include query, cuisine, city, min_rating, max_spice, diet and allergens. Prices are inclusive in rupees. A full unfiltered menu can include incompatible items.
+2. Call `get_menu` with `{"restaurant_id":"R085"}`. Call `add_to_cart` with `{"dish_id":"D2114","operation_id":"edit-1","constraints":{"min_spice":4,"max_price":299,"max_eta_minutes":30}}`. Pass explicit request restrictions with edits. Search alone does not change cart rules.
+3. Call `view_cart` with `{}`. Expect ₹272 and 19 minutes. Use a fresh operation ID for each edit, reusing it only for an identical retry. Supported operations are add, set, remove and swap. For swap include previous_dish_id. Remove takes no quantity. Supply expected_revision to reject stale edits.
+4. Call `preview_order` with `{}`. For `ACKNOWLEDGE_AMOUNT`, ask the user to acknowledge the exact amount, then call the same tool with `{"review_id":"<first confirmation_id>","acknowledged_total":2100}` using the actual total. Only a `CONFIRM_ORDER` response is eligible for placement.
+5. Show the latest preview and wait for explicit approval. Pass its five-minute, single-use `confirmation_id` to `place_order`. An edit or replacement preview invalidates the previous ID. External assistants are responsible for collecting human consent.
+6. Use `{"order_id":"<returned ID>"}` with `track_order` or, after user approval, `cancel_order`. Check the returned status. Cancellation closes at 30 seconds. The simulator delivers at 90 seconds. The estimated real-world travel and preparation time is separate.
+
+The automated MCP check creates synthetic accounts and places and cancels a simulated order. Run it against a demo environment only.
 
 ## Verification and release information
 

@@ -39,6 +39,7 @@ run(async () => {
   const sql = postgres(connectionString, { ssl, max: 1 });
   try {
     await sql.begin(async tx => {
+      await tx`select pg_advisory_xact_lock(825401)`;
       await tx`insert into twiggy.restaurants ${tx(restaurants)}
         on conflict (id) do update set name=excluded.name, city=excluded.city,
           cuisine=excluded.cuisine, description=excluded.description, lat=excluded.lat, lng=excluded.lng,

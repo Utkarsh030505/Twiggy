@@ -2,9 +2,9 @@
 
 **Project plan v1.1 · 23 December 2026 · Submission due 27 December 2026**
 
-**Status · 26 December 2026.** Phase 1 is implemented. The owner authorized hosted Supabase setup while keeping the web app local. The private catalogue, restricted login, TLS connections and checkpoint recovery are verified. One Gemini tool-call check passed. No push, public deployment or scored evaluation has taken place. Phase 2 awaits approval.
+**Status · 26 December 2026.** Phases 1 and 2 are implemented. The owner authorized hosted Supabase setup while keeping the web app local. The private catalogue, restricted login, TLS connections and checkpoint recovery are verified. One Gemini tool-call check passed. No push, public deployment or scored evaluation has taken place. The local production build passed the eight-tool flow against hosted Supabase. Genie integration is next.
 
-All times are in India Standard Time. The original 20:00 release target on 26 December has passed. The exact organizer cutoff on 27 December remains unknown. The original estimates leave 25 hours for Phases 2–4, which is a deadline risk. Prioritize mandatory work, retain the 25-case evaluation floor and defer optional polish.
+All times are in India Standard Time. The original 20:00 release target on 26 December has passed. The exact organizer cutoff on 27 December remains unknown. The original estimates leave 17 hours for Phases 3–4, which is a deadline risk. Prioritize mandatory work, retain the 25-case evaluation floor and defer optional polish.
 
 ## What success looks like
 
@@ -75,7 +75,7 @@ The original estimate was **32 focused hours** for one developer. The dates belo
 
 ## Phase 1 · Foundation and identity
 
-**Phase 1 infrastructure verified 26 December.** See [hosted results](TESTING.md#phase-1-hosted-results), [local results](TESTING.md#phase-1-local-results) and [workspace instructions](README.md#open-the-prepared-windows-workspace). Phase 2 is pending.
+**Phase 1 infrastructure verified 26 December.** See [hosted results](TESTING.md#phase-1-hosted-results), [local results](TESTING.md#phase-1-local-results) and [workspace instructions](README.md#open-the-prepared-windows-workspace). Phase 2 results follow below.
 
 1. **Setup and integration checks · 2 h.** Verify the brief unlock time, public repository eligibility and hosting access. Select a compatible patched Node 24 release for MCP Inspector, pin dependencies and commit the lockfile. Check the public HTTP route and one Gemini function call with synthetic input once access is available.
 2. **Profiles and catalogue · 4 h.** Establish the database schema, repeatable seed import, signup, login and profiles. Implement `POST /api/eval/token` and the first authenticated `get_menu` call through `/mcp`.
@@ -95,6 +95,8 @@ The original estimate was **32 focused hours** for one developer. The dates belo
 - [ ] Deferred to the owner's deployment. Repeat Inspector checks on the public URL and verify repository timing.
 
 ## Phases 2–4 · Ordering, Genie and release
+
+**Phase 2 completed 26 December.** All eight tools passed in Inspector, including placement, tracking and cancellation. [Verification results](TESTING.md#phase-2-results) cover stale and concurrent requests, safety, consent and retries. The remaining original effort estimate is 17 hours. Phase 3 has not begun.
 
 | Phase | Effort | Work and exit condition |
 | --- | ---: | --- |
