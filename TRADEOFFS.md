@@ -2,6 +2,12 @@
 
 **23 December 2026 · Plan v1.1.** The project owner approved option A and then requested resumable Human-in-the-Loop (HITL) decisions with LangGraph. This changes D08 and adds D15–D18. The public MCP contract and commerce safeguards remain unchanged.
 
+## Phase 4 decisions · 27 December 2026
+
+- Preserve the original live score after fixes. Repeat the affected workflow using local fixtures to conserve quota. This checks the graph and commerce path but cannot measure how often Gemini will produce the same interpretation.
+- Require all search terms within a single field. This prevents unrelated dish and restaurant words from satisfying a query together. Mixed restaurant and dish wording may need clarification.
+- Recover a committed receipt using the stored confirmation reference after the session lease expires. A crashed worker can delay recovery until expiry. Reading the chat never retries the purchase.
+
 ## Phase 3 decisions · 27 December 2026
 
 **D26.** A shared authenticated HTTP handler gives web Genie and remote MCP clients identical tools. The web client runs its HTTP adapter within the app to avoid forwarding credentials through a user-controlled origin. External transport remains covered by the standalone MCP checks.

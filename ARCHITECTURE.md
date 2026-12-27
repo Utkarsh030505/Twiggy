@@ -1,10 +1,16 @@
 # Twiggy Genie architecture
 
-**Plan v1.1 · Phase 3 update, 27 December 2026.** Genie will use LangGraph for TypeScript to manage Human-in-the-Loop (HITL) decisions. The human is the signed-in customer. Gemini interprets requests, LangGraph decides which step runs next, and commerce enforces the rules. See the [decision log](TRADEOFFS.md) for alternatives and risks.
+**Phase 4 update, 27 December 2026.** Genie uses LangGraph for TypeScript to manage Human-in-the-Loop (HITL) decisions. The human is the signed-in customer. Gemini interprets requests, LangGraph decides which step runs next, and commerce enforces the rules. See the [decision log](TRADEOFFS.md) for alternatives and risks.
 
-## Implemented through Phase 3
+## Recovery and evaluation
 
-| Boundary | Phase 1 behavior |
+The workflow stores the conversation version, pending decision and latest order across turns. If a worker exits between a commerce commit and the next graph checkpoint, reopening the chat reads durable state after the session lease expires. With a pending confirmation, the latest owned receipt must match its hashed reference. Genie records the receipt with `updateState`, clears the spent decision and resumes tracking without repeating placement. Replayed feedback fails the version or interrupt check. Cart edits carry stable operation IDs for retries.
+
+Search checks all words of a query within one dish, restaurant or cuisine field. This prevents separate fields from jointly satisfying a dish request. The [local evaluation](TESTING.md#phase-4-results) checks persisted orders using the same scoped user as the chat. Browser fixtures replace only interpretation. External clients exercise Streamable HTTP separately.
+
+## Implemented through Phase 4
+
+| Boundary | Behavior |
 | --- | --- |
 | Web identity | Next.js routes under `/api/auth` call Supabase Auth for signup, login and logout. `GET` and `PUT /api/profile` use a server-validated session. Browser mutations require the same origin. |
 | Data | The repeatable migration creates private catalogue, user, profile, token, cart and conversation tables. A restricted runtime login accesses private rows within owner-scoped transactions. Both web and evaluation profiles use the city centroid for the current simulated coordinates. |

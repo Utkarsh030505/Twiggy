@@ -1,10 +1,10 @@
 # Twiggy Genie
 
-**Phase 3 · Local web app with hosted Supabase · Submission deadline 27 December 2026**
+**Phase 4 · Local verification · Submission deadline 27 December 2026**
 
 Twiggy Genie lets customers in six Indian cities search menus, edit a cart, approve an order and track simulated delivery through the web chat or an MCP client.
 
-**Current status, 27 December.** All eight MCP tools support simulated ordering across 120 restaurants and 3,000 dishes in six cities. The web app includes browsing, profiles, streaming Genie chat, a cart and resumable approval. The 25+ case release evaluation and public deployment remain pending. Full signup and login passed against local Auth. Hosted signup requires email verification and remains to be tested with an inbox.
+**Current status, 27 December.** All eight MCP tools support simulated ordering across 120 restaurants and 3,000 dishes in six cities. The web app includes browsing, profiles, streaming Genie chat, a cart and resumable approval. All 40 sample cases ran locally with live Gemini. Public deployment remains with the owner. Full signup and login passed against local Auth. Hosted signup requires email verification and remains to be tested with an inbox.
 
 The stack uses Next.js 16 and TypeScript on Node.js 24 LTS, LangGraph, Supabase Postgres and Auth, the official MCP TypeScript SDK v2 and Google's Gen AI SDK with `gemini-3.5-flash-lite`. The hosting plan uses Vercel Hobby and Supabase Free.
 
@@ -19,7 +19,7 @@ Saving preferences returns you to the marketplace. Signed-in customers can open 
 
 ## Open the prepared Windows workspace
 
-Open [Twiggy Genie](http://127.0.0.1:3585). If the server is stopped, run `node .local/start.mjs` from the Twiggy folder. The launcher uses the pinned Node release and the project's existing `.env`. The hosted database is already initialized. No setup or seed command is needed for normal use.
+Open [Twiggy Genie](http://127.0.0.1:3585). If the server is stopped, run `node .local/start.mjs` from the Twiggy folder. The private launcher starts local PostgreSQL and Auth, overrides the hosted connection settings for this process and reads Gemini settings from the root `.env`. Natural-language requests can consume quota. No setup or seed command is needed for normal use.
 
 Hosted signup requires an inbox that can receive the project's confirmation email. Use a unique demo password and fictional delivery details. Check [Supabase email delivery restrictions](https://supabase.com/docs/guides/auth/auth-smtp) before inviting judges. The evaluation token endpoint works without email.
 
@@ -109,10 +109,27 @@ The automated MCP check creates synthetic accounts and places and cancels a simu
 
 The official MCP client 2.6.0 and MCP Inspector 2.21.0 passed against the local server backed by hosted PostgreSQL 17.12. One synthetic Gemini request returned the expected function call. [Testing](TESTING.md) separates local, hosted and pending release checks.
 
-**Phase 3 development pilot, 27 December.** The paced run on local Postgres with live Gemini 3.5 Flash-Lite passed 10 of 13 distinct sample requests. The script recorded zero constraint violations, 3.69 tool calls and 2.47 seconds per case on average. IDs 5 and 6 could not exercise their required assertions. ID 7 returned a service failure with unknown usage. Reported usage was 3,735 input and 305 output tokens, approximately $0.001883 at the documented rates. Actual billing is unknown. See [testing](TESTING.md) for earlier runs and limitations.
+### Phase 4 results · 27 December 2026
 
-Run `npm run eval -- http://127.0.0.1:3585 13` for a paid-or-quota-consuming pilot. Choose 25 or 40 for the release run. Use a demo database. The runner creates accounts and can place simulated orders.
+**34 of 40 passed (85%).** All IDs 1–40 ran in order against local Next.js, Supabase Auth and PostgreSQL with live `gemini-3.5-flash-lite` on commit `afc0a85`. The dataset contains 13 distinct request texts. [Case report](reports/phase4-local.json) · [Scoring and limitations](TESTING.md#phase-4-results)
 
-**Release evaluation results are pending.** Run at least 25 of the 40 supplied cases end to end. Publish the release commit and date, model, case IDs, task success, constraint violations, average tool calls, latency, token usage, billed cost where known, estimated equivalent cost and individual failures. [Testing and scoring rules](TESTING.md) define how to handle missing menu items and incomplete runs.
+| Measure | Result |
+| --- | --- |
+| Simulated orders | 17, each after approval |
+| Automated constraint violations | 0 detected |
+| MCP calls per case | 4.05 average |
+| Latency | 1.789 s average, 1.758 s median, 3.233 s p95 |
+| Model usage | 35 requests, 12,658 input and 1,066 output tokens reported |
+| Estimated equivalent cost | $0.0064624 for reported usage. One request lacked usage. Actual billing unknown. |
+
+Cases 5 and 6 could not exercise the required checks. Cases 20, 29 and 34 returned no match. Case 15 proposed chicken rolls for a biryani request. The evaluator withheld approval. The subsequent matching fix is covered separately and the original score stands.
+
+To reproduce, configure a seeded local test database and Auth on 127.0.0.1, then run `npm run build` and `npm run eval:local -- --live`. This consumes Gemini quota and creates test accounts and simulated orders. Omit `--live` for deterministic fixtures. The temporary web server uses port 3591. For a running local server with the same database, use `npm run eval -- http://127.0.0.1:3585 40`. The prepared launcher overrides connections only in its own process. The runner also needs local connection settings.
+
+### Owner deployment checklist
+
+1. Confirm the repository is public and was created after the unlock. Keep the dataset private unless publication is permitted.
+2. Configure the restricted runtime settings above. Leave `TWIGGY_FIXTURES` and `MIGRATION_DATABASE_URL` unset. Check hosted email confirmation and login with a test inbox.
+3. From a signed-out browser verify the public URL, create a fresh test token and repeat the Inspector flow against HTTPS `/mcp`. Verify a pending chat survives reload and a stale approval fails. Submit both the repository and app links.
 
 This is a simulated ordering demo. Use fictional addresses and test profiles. Catalogue allergen labels describe the supplied data only. Do not submit personal information, real delivery details, passwords or API keys in chat.

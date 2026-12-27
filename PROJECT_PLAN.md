@@ -2,9 +2,9 @@
 
 **Project plan v1.1 · 23 December 2026 · Submission due 27 December 2026**
 
-**Status · 27 December 2026.** Phases 1–3 are implemented. The owner authorized hosted Supabase setup while keeping the web app local. The private catalogue, restricted login, TLS connections and checkpoint recovery are verified. The marketplace and Genie are connected. See [Phase 3 testing](TESTING.md#phase-3-results) for the pilot. Phase 4, public deployment and the release evaluation are pending. No GitHub push has taken place.
+**Status · 27 December 2026.** All four phases are implemented locally. [Phase 4 testing](TESTING.md#phase-4-results) records 34 passes across all 40 live cases, six failures and a separate regression test for case 15. The owner will handle public deployment, hosted verification and submission. No push or deployment was made during Phase 4.
 
-All times are in India Standard Time. The original 20:00 release target on 26 December has passed. The exact organizer cutoff on 27 December remains unknown. The original estimates leave 7 hours for Phase 4, which is a deadline risk. Prioritize mandatory work, retain the 25-case evaluation floor and defer optional polish.
+All times are in India Standard Time. The exact organizer cutoff on 27 December remains unknown. Optional features remain deferred.
 
 ## What success looks like
 
@@ -96,7 +96,7 @@ The original estimate was **32 focused hours** for one developer. The dates belo
 
 ## Phases 2–4 · Ordering, Genie and release
 
-**Phase 2 completed 26 December.** All eight tools passed in Inspector, including placement, tracking and cancellation. [Verification results](TESTING.md#phase-2-results) cover stale and concurrent requests, safety, consent and retries. **Phase 3 implemented 27 December.** The web app connects Gemini, the checkpointed graph, the eight MCP tools, streamed events and interactive approvals. Three Playwright tests passed. The runner exercised all 13 distinct requests with live Gemini. Before release, assess failed calls, eligibility, quota, real login and hosted latency, then run the planned release suite.
+**Phase 2 completed 26 December.** All eight tools passed in Inspector, including placement, tracking and cancellation. [Verification results](TESTING.md#phase-2-results) cover stale and concurrent requests, safety, consent and retries. **Phase 3 implemented 27 December.** The web app connects Gemini, the checkpointed graph, the eight MCP tools, streamed events and interactive approvals. Three Playwright tests passed. The runner exercised all 13 distinct requests with live Gemini. **Phase 4 verified locally 27 December.** The local build, recovery, isolation, browser and evaluation results are recorded above. The historical estimates below include hosted work reserved for the owner.
 
 | Phase | Effort | Work and exit condition |
 | --- | ---: | --- |
@@ -155,7 +155,7 @@ No paid upgrade, new API subscription or domain purchase is assumed. If access i
 - [ ] Production URL works outside the owner's account without platform login. Application authentication remains enforced.
 - [ ] Fresh profile token works in Inspector. All eight schemas, a successful order and failure cases are demonstrated.
 - [ ] Genie uses the deployed tools and passes the demo, isolation, consent and spending checks.
-- [ ] Show one clear request with no unnecessary pause and one interrupted conversation that survives reload, rejection or correction and a server restart. Verify no repeated edits or orders.
-- [ ] Report includes the commit, environment, model, case IDs, counts, timings, cost basis and every failed or skipped case.
-- [ ] [README](README.md), [architecture](ARCHITECTURE.md), [testing](TESTING.md), [decision log](TRADEOFFS.md) and [changelog](CHANGELOG.md) match the release.
+- [x] Show one clear request with no unnecessary pause and one interrupted conversation that survives reload, rejection or correction and a server restart. Verify no repeated edits or orders.
+- [x] Report includes the commit, environment, model, case IDs, counts, timings, cost basis and every failed or skipped case.
+- [x] [README](README.md), [architecture](ARCHITECTURE.md), [testing](TESTING.md), [decision log](TRADEOFFS.md) and [changelog](CHANGELOG.md) match the release.
 - [ ] Smoke-test the release version from a clean checkout and a signed-out browser before submission.

@@ -4,6 +4,10 @@ Record user-visible changes, contract changes, safety decisions, migrations and 
 
 ## Unreleased · 27 December 2026
 
+- Completed the [40-case local evaluation](reports/phase4-local.json) with live Gemini. Recorded 34 passes and six failures. Added local evaluation and recovery scripts.
+- Recovered committed receipts across worker failures, tested conflicting decisions and isolated carts, and checked durable order outcomes after each evaluation turn.
+- Fixed a menu match that combined unrelated words across dish and restaurant names. Added unit and HTTP regression coverage.
+
 - Return to the marketplace after saving preferences. Added private order history with dates, items, totals and order status.
 
 - Added the Twiggy marketplace, illustrated chef, dish photography, menu search, cuisine and delivery filters, saved restaurants, mobile cart and account route.
