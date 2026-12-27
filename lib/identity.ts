@@ -1,5 +1,5 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
-import { asOwner, db, type Tx } from "./db";
+import { asOwner, db, textParam, type Tx } from "./db";
 import { webProfile, type Profile, type evalProfile } from "./profile";
 import type { z } from "zod";
 
@@ -60,9 +60,9 @@ export async function authenticateBearer(header: string | null): Promise<string 
   if (!token) return null;
   const hash = digest(token);
   return db().begin(async tx => {
-    await tx`select set_config('twiggy.digest', ${hash}, true)`;
+    await tx`select set_config('twiggy.digest', ${textParam(tx, hash)}, true)`;
     const [row] = await tx`select owner_id from twiggy.credentials
-      where digest=${hash} and expires_at>now() and revoked_at is null`;
+      where digest=${textParam(tx, hash)} and expires_at>now() and revoked_at is null`;
     return row?.owner_id ?? null;
   });
 }

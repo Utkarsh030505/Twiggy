@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { asOwner, type Tx } from "./db";
+import { asOwner, textParam, uuidParam, type Tx } from "./db";
 import { allergens, cities, diets } from "./profile";
 
 export class CommerceError extends Error {
@@ -84,7 +84,7 @@ export const searchOutput = z.object({
   ),
 });
 
-const profile = z.object({
+export const buyerSchema = z.object({
   city: z.enum(cities),
   lat: z.number(),
   lng: z.number(),
@@ -94,12 +94,12 @@ const profile = z.object({
   allergens: z.array(z.enum(allergens)),
   budget: z.int(),
 });
-export type Buyer = z.infer<typeof profile>;
-export async function buyer(tx: Tx, owner: string, lock = false) {
+export type Buyer = z.infer<typeof buyerSchema>;
+export async function buyer(tx: Tx, owner: string) {
   const [row] =
     await tx`select city,lat,lng,address,revision,diet,allergens,budget_paise/100 budget
-    from twiggy.profiles where owner_id=${owner} ${lock ? tx`for share` : tx``}`;
-  return profile.parse(row);
+    from twiggy.profiles where owner_id=${uuidParam(tx, owner)}`;
+  return buyerSchema.parse(row);
 }
 
 type Point = Pick<Buyer, "lat" | "lng">;
@@ -172,10 +172,10 @@ export async function catalogue(
 ) {
   const where =
     "ids" in scope
-      ? tx`d.id in ${tx(scope.ids)}`
+      ? tx`d.id in ${tx(scope.ids.map((id) => textParam(tx, id)))}`
       : "restaurant" in scope
-        ? tx`r.id=${scope.restaurant}`
-        : tx`r.city=${scope.city} and r.is_open`;
+        ? tx`r.id=${textParam(tx, scope.restaurant)}`
+        : tx`r.city=${textParam(tx, scope.city)} and r.is_open`;
   const rows =
     await tx`select r.id rid,r.name rname,r.rating rr,r.city,r.cuisine,r.is_open,r.open_hours,r.lat,r.lng,
     d.id,d.name,d.veg_type,d.jain_friendly,d.allergens,d.spice_level,d.price_paise/100 price,d.prep_minutes,d.rating

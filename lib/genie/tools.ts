@@ -2,9 +2,8 @@ import {
   Client,
   StreamableHTTPClientTransport,
 } from "@modelcontextprotocol/client";
-import { handle } from "../mcp";
-import { asOwner } from "../db";
-import { randomBytes, createHash } from "node:crypto";
+import { ownerTransport } from "../mcp";
+import { createHash } from "node:crypto";
 import { z } from "zod";
 import { cartOutput } from "../cart";
 import { menuOutput, searchOutput } from "../menu";
@@ -28,22 +27,14 @@ export type Call = <T extends keyof typeof outputs>(
   args?: Record<string, unknown>,
 ) => Promise<z.infer<(typeof outputs)[T]>>;
 export class ToolFailure extends Error {}
-export async function connect(
-  owner: string,
-  send: EventSink,
-  external?: string,
-) {
-  const token = external ?? randomBytes(32).toString("base64url");
-  if (!external)
-    await asOwner(owner, async (tx) => {
-      await tx`insert into twiggy.credentials(digest,owner_id,expires_at) values(${hash(token)},${owner},now()+interval '3 minutes')`;
-    });
+export async function connect(owner: string, send: EventSink) {
+  // This handler exists only for this authenticated turn. No bearer crosses the wire.
+  const handler = ownerTransport(owner);
   const client = new Client({ name: "twiggy-genie", version: "0.3.0" });
   // Run the real HTTP handler without trusting an incoming Host header for bearer forwarding.
   await client.connect(
     new StreamableHTTPClientTransport(new URL("https://twiggy.invalid/mcp"), {
-      requestInit: { headers: { Authorization: "Bearer " + token } },
-      fetch: (url, init) => handle(new Request(url, init)),
+      fetch: (url, init) => handler.fetch(new Request(url, init)),
     }),
   );
   const call: Call = async <T extends keyof typeof outputs>(

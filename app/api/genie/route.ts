@@ -1,7 +1,7 @@
 import { authClient, json, sameOrigin } from "../../../lib/auth";
-import { authenticateBearer, readProfile } from "../../../lib/identity";
+import { authenticateBearer } from "../../../lib/identity";
 import { connect } from "../../../lib/genie/tools";
-import { feedback, conversation } from "../../../lib/genie/graph";
+import { feedback, conversation, loadSession } from "../../../lib/genie/graph";
 export const runtime = "nodejs";
 export const maxDuration = 120;
 
@@ -12,7 +12,8 @@ async function handler(request: Request) {
   const owner = auth
     ? await authenticateBearer(auth)
     : (await (await authClient()).getUser()).data.user?.id;
-  if (!owner || !(await readProfile(owner)))
+  const session = owner && (await loadSession(owner, request.method === "GET"));
+  if (!owner || !session)
     return json({ error: "Set up your profile first." }, 401);
   const raw = request.method === "POST" ? await request.text() : null;
   const parsed =
@@ -57,9 +58,17 @@ async function handler(request: Request) {
       };
       let client;
       try {
-        client = await connect(owner, send, auth?.slice(7));
-        await conversation(owner, input, client.call, send);
-        if (!input) send({ cart: await client.call("view_cart") });
+        client = await connect(owner, send);
+        if (input) {
+          await conversation(owner, input, client.call, send, session);
+        } else {
+          // Checkpoints and cart snapshots use separate pools. Neither read depends on the other.
+          const [cart] = await Promise.all([
+            client.call("view_cart"),
+            conversation(owner, undefined, client.call, send, session),
+          ]);
+          send({ cart });
+        }
       } catch (e) {
         send({
           error:

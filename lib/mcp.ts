@@ -134,6 +134,12 @@ function tools(owner: string) {
   return server;
 }
 
+// Server-only adapter. The caller must authenticate the owner before binding it.
+// Both transports use the same SDK, schemas and commerce handlers.
+export function ownerTransport(owner: string) {
+  return createMcpHandler(() => tools(owner), { maxRequestBodySize: 65536 });
+}
+
 export async function handle(request: Request) {
   const origin = request.headers.get("origin");
   if (
@@ -158,10 +164,7 @@ export async function handle(request: Request) {
           },
         },
       );
-    const handler = createMcpHandler(() => tools(owner), {
-      maxRequestBodySize: 65536,
-    });
-    return await handler.fetch(request);
+    return await ownerTransport(owner).fetch(request);
   } catch {
     return Response.json({ error: "MCP unavailable" }, { status: 503 });
   }

@@ -20,9 +20,14 @@ export function db() {
   return connection;
 }
 
+// Explicit built-in PostgreSQL type IDs avoid a parameter-description round trip
+// on the transaction pooler without enabling named prepared statements.
+export const uuidParam = (tx: Tx, value: string) => tx.typed(value, 2950);
+export const textParam = (tx: Tx, value: string) => tx.typed(value, 25);
+
 export function asOwner<T>(owner: string, work: (tx: Tx) => Promise<T>) {
   return db().begin(async tx => {
-    await tx`select set_config('twiggy.owner', ${owner}, true)`;
+    await tx`select set_config('twiggy.owner', ${textParam(tx, owner)}, true)`;
     return work(tx);
   });
 }

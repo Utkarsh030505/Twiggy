@@ -58,6 +58,16 @@ async function step(owner: string, input?: Input, failAfter?: string) {
 }
 async function prepare(id: string) {
   const initial = await step(id);
+  const [credentials] = await asOwner(
+    id,
+    (tx) =>
+      tx`select count(*)::int as count from twiggy.credentials where owner_id=${id}`,
+  );
+  assert.equal(
+    credentials.count,
+    1,
+    "Opening Genie must not mint extra bearers",
+  );
   const edited = await step(id, {
     ...initial,
     reply: randomUUID(),
@@ -81,6 +91,39 @@ run(async () => {
     throw Error("Expected worker exit");
   }
   try {
+    // Exercise the real resume path without a fixture interpreter or Gemini.
+    const askForTwo = async (owner: string) =>
+      step(owner, {
+        ...(await step(owner)),
+        reply: randomUUID(),
+        text: "Make it two.",
+      });
+    const empty = await user();
+    const question = await askForTwo(empty);
+    assert(question.interrupt);
+    const answer = { ...question, reply: randomUUID(), text: "Pav Bhaji." };
+    const result = await observe(empty, answer);
+    assert.match(
+      result.messages.at(-1)!.text,
+      /2 × Pav Bhaji.*Place this order/,
+    );
+    await assert.rejects(step(empty, answer), /STALE/);
+    assert.deepEqual(
+      (await view(empty)).items.map((i) => [i.name, i.quantity]),
+      [["Pav Bhaji", 2]],
+    );
+    assert.equal((await orderHistory(empty, 1)).orders.length, 0);
+    const changed = await user();
+    const waiting = await askForTwo(changed);
+    await edit(changed, { dish_id: (await view(empty)).items[0].id });
+    const stale = await observe(changed, {
+      ...waiting,
+      reply: randomUUID(),
+      text: "Pav Bhaji",
+    });
+    assert.match(stale.messages.at(-1)!.text, /cart changed/i);
+    assert.equal((await view(changed)).items[0].quantity, 1);
+    console.log("Dish clarification, duplicate reply and changed cart passed.");
     for (const tool of ["add_to_cart", "place_order"]) {
       const owner = await user();
       const input =

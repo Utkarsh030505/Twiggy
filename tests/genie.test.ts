@@ -1,5 +1,10 @@
 import { expect, it } from "vitest";
-import { explicit } from "../lib/genie/intent";
+import {
+  explicit,
+  normalize,
+  simple,
+  quantityAnswer,
+} from "../lib/genie/intent";
 import { approval, matchesQuery } from "../lib/genie/graph";
 it.each([
   "yes, but make it two",
@@ -47,4 +52,40 @@ it("does not combine a chicken roll with a biryani restaurant name", () => {
       "Biryani",
     ),
   ).toBe(true);
+});
+
+it.each([
+  "Make it two.",
+  "YES, but make it two!",
+  "make that 2",
+  "please make it two",
+  "Make it two, please.",
+])("recognizes a quantity edit without inferring a dish: %s", (text) => {
+  expect(simple(text)).toEqual({ action: "set", quantity: 2 });
+});
+it.each([
+  "Something nice",
+  "anything",
+  "???",
+  "do it",
+  "make it 0",
+  "make it 101",
+  "not sure",
+  "order something",
+])("asks for a repeat instead of choosing food: %s", (text) => {
+  expect(simple(text)).toMatchObject({
+    action: "clarify",
+    question: expect.stringMatching(/repeat/i),
+  });
+});
+it("only accepts a whole and bounded quantity", () => {
+  expect(quantityAnswer("three.")).toBe(3);
+  expect(quantityAnswer("100")).toBe(100);
+  for (const text of ["-1", "0", "101", "2.5", "one or two", "2 and approve"])
+    expect(quantityAnswer(text)).toBeUndefined();
+});
+it("rejects an ungrounded model order while retaining explicit safety limits", () => {
+  expect(normalize({ action: "order" }, "something, no peanuts")).toMatchObject(
+    { action: "clarify", limits: { allergens: ["peanut"] } },
+  );
 });

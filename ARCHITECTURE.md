@@ -48,11 +48,19 @@ An optional operation ID binds an edit request to its original result in `edit_r
 
 ### Phase 3 runtime
 
-The root marketplace reads a city catalogue from GET /api/catalogue. It exposes menu facts and city-centre estimates to visitors without needing a token. The restaurant descriptions stay outside the query. The web account screen lives at /account. An explicit demo uses a one-hour evaluation identity kept in session storage. Web requests use the verified Supabase session and a three-minute server-side MCP credential.
+The root marketplace reads a city catalogue from GET /api/catalogue. It exposes menu facts and city-centre estimates to visitors without needing a token. The restaurant descriptions stay outside the query. The web account screen lives at /account. An explicit demo uses a one-hour evaluation identity kept in session storage. Each Genie request verifies either the Supabase session or a demo bearer. The server binds that identity to an MCP handler for this request only. It never mints a second credential or accepts an owner ID from the browser.
 
-GET /api/genie restores state. POST /api/genie streams newline-delimited events for tool calls, usage, cart, order, text chunks and a final state. The official MCP client uses Streamable HTTP through a process-local fetch adapter to the exact same authenticated handler as /mcp. No request can choose a host for bearer forwarding. The model proposes a typed intent. Code merges explicit restrictions, selects compatible results and renders grounded summaries. No model token stream can trigger a write.
+GET /api/genie restores state. POST /api/genie streams newline-delimited events for tool calls, usage, cart, order, text chunks and a final state. The official MCP client uses Streamable HTTP through a process-local fetch adapter to the same SDK tools as /mcp. The public route still verifies a bearer on every request. No request can choose a host for bearer forwarding. The model proposes a typed intent. Code merges explicit restrictions, selects compatible results and renders grounded summaries. No model token stream can trigger a write.
 
 Migration 003 adds one owner-scoped session per user. A session UUID maps to a private saver thread. The route claims the version and a unique reply UUID under a 150-second lease. Stale versions and wrong interrupt IDs fail. The graph runs an action node and conditional edge into a wait node or END. Only the wait node calls interrupt. A Command resumes that node with validated feedback. Explicit answers bypass Gemini. The graph keeps the latest 20 messages per state, the active question, remaining call context, the last order ID and a hash of the pending confirmation. The raw ID stays on the cart. Older checkpoints and session receipts still require retention management before production.
+
+For incomplete cart edits the pending decision saves the validated plan, missing field (dish or quantity), cart revision and any relative spice request. On resume, Genie checks the live cart revision, resolves a dish or count directly and passes the current revision and a reply ID into the edit. A named reply to an empty-cart quantity request uses the ordinary search, menu, add and preview tools. For a populated cart, a quantity change uses `set` on one uniquely matched line. A count never increments an existing quantity. Only approval of a fresh preview permits checkout.
+
+Vague input prompts a repeat request. The graph keeps an unresolved count through unclear answers and treats a changed cart as a reason to start the request again. New free-form input is interpreted separately from the old message. Earlier checkpoints with a recognizable quantity command can still recover it from the saved text.
+
+Genie reads the session, budget, active preview ID and, on restore, the latest receipt in one owner-scoped query. The server keeps these identifiers out of the model and sends only the public conversation state to the browser. During restore the cart read can overlap checkpoint loading. The session version and busy lease still serialize replies. Each write checks current commerce data. A preview snapshot alone cannot authorize placement.
+
+PostgreSQL parameters with known types avoid extra type discovery on the transaction pooler. Cart operations lock the cart first, acquire the shared catalogue lock, then read profile and lines together in a fresh statement so a preceding edit is visible.
 
 The model request limiter uses a transaction lock and provider-day timestamps. It reserves at most 12 requests per rolling minute and 500 per Pacific day on this database. Request length, cart context and output size are bounded. Token usage is reported separately. This does not measure other clients sharing the Gemini key.
 
@@ -71,12 +79,13 @@ flowchart TD
     Saver -->|Private checkpoint schema| DB[(Supabase Postgres)]
     Graph -->|Minimal synthetic request| Model[Gemini 3.5 Flash-Lite]
     Model -->|Proposed actions| Graph
-    Graph -->|Official MCP client| MCP[Authenticated /mcp]
-    Client[Inspector or external assistant] -->|User bearer| MCP
+    Graph -->|Request-scoped SDK client| MCP[Shared MCP tools]
+    Client[Inspector or external assistant] -->|User bearer| Public[Public /mcp]
+    Public -->|Verified owner| MCP
     Eval[POST /api/eval/token] -->|Fresh evaluation user| Identity[Identity service]
     Auth[Supabase Auth] -->|Verified web identity| Identity
     Identity -->|Owner and conversation access| Chat
-    Identity -->|Scoped principal| MCP
+    Identity -->|Bearer lookup| Public
     Identity -->|Scoped principal| API
     MCP --> Commerce[Shared commerce rules]
     API --> Commerce
@@ -84,13 +93,13 @@ flowchart TD
     Identity --> DB
 ```
 
-Host these modules in one Next.js deployment. Genie performs all commerce actions through the authenticated MCP endpoint. Direct MCP clients keep their own conversation and feedback UI. They use the same eight tools and server-side checks without invoking LangGraph or Gemini. No new public MCP tool is needed. Never let a generated argument choose a user, host, credential, thread or database query.
+Host these modules in one Next.js deployment. Genie performs all commerce actions through its request-scoped MCP client. Direct MCP clients keep their own conversation and feedback UI. They use the same eight tools and server-side checks without invoking LangGraph or Gemini. No new public MCP tool is needed. Never let a generated argument choose a user, host, credential, thread or database query.
 
 ## 2. Identity and storage
 
 - **Browser.** Supabase Auth handles password signup and login. Use a verified server-side session, secure cookies and origin checks on mutations. For synthetic demo accounts, allow password signup without email confirmation if external mail is unavailable. Label emails unverified and never treat them as proof of identity. Scope by internal ID.
 - **Test users.** The public token route validates the exact profile, creates a fresh application user and empty cart on every call and returns only an opaque bearer. No pre-existing account, email, browser cookie or Gemini call is needed. Rate-limit issuance while allowing a full evaluation run.
-- **MCP.** Issue random, revocable, audience-scoped credentials. Store only a digest, user, scope and expiry. Evaluation tokens expire after 60 minutes. Verify on every request. Issue short-lived credentials for signed-in Genie sessions. Keep them separate from provider keys and browser session tokens.
+- **MCP.** Issue random, revocable, audience-scoped credentials. Store only a digest, user, scope and expiry. Evaluation tokens expire after 60 minutes. Verify on every request. For Genie, discard the bound client after each turn. Never cache an identity across requests.
 - **Isolation.** Use a private application schema and a restricted database role. Set the authenticated user inside each SQL transaction. Enforce owner predicates and row-level policies for private rows. Do not expose writable commerce tables through an alternate public data API. Reject invalid origins when provided and never log bearer values.
 
 ## 3. Relational model
@@ -241,7 +250,7 @@ Keep credentials, raw address details, untrusted descriptions and unfiltered mod
 | --- | --- |
 | Server to browser | A `needs_input` event with the conversation ID, interrupt ID, decision version, reason, question, valid actions, optional choices and safe review details. Include expiry for a preview. |
 | Browser to server | The same decision identifiers, a unique reply ID, and one of `answer`, `approve`, `reject` or `modify`. An answer can provide text or a listed choice. A modification includes the requested change. |
-| Server to graph | Supply only validated feedback. Resolve thread, current cart, order, amount and confirmation from trusted server records. Reissue short-lived MCP credentials when needed after authenticating the returning owner. |
+| Server to graph | Supply only validated feedback. Resolve thread, current cart, order, amount and confirmation from trusted server records. Authenticate the returning owner and bind a fresh MCP handler for that request. |
 
 Disable a submitted decision while it is being processed. Restore the current decision on reconnect. Treat an unrelated message during approval as a non-approval. A question about the preview must never place an order.
 

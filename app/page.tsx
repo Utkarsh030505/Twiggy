@@ -230,7 +230,6 @@ export default function Market() {
             if (e.tool && job) setTools((prev) => [...prev, e.tool]);
             if (e.delta) {
               setDraft((prev) => prev + e.delta);
-              await new Promise((resolve) => setTimeout(resolve, 40));
             }
             if (e.state) {
               latest = e.state;

@@ -59,6 +59,8 @@ The SQL drivers enforce certificate and hostname verification for hosted connect
 
 ## When Genie will ask for help
 
+With an empty cart, “Make it two.” prompts “Which dish should I make two?” Reply “Pav Bhaji.” and Genie checks availability and the full price of two portions before showing a preview. An unclear reply prompts a repeat request. A dish name never authorizes purchase.
+
 Genie will search menus and make clear, reversible edits on its own. If you say “make it two” with two different dishes in the cart and neither selected, Genie will ask which dish you mean. It will also pause for a missing delivery detail or an uncertain choice that could change what you get or pay.
 
 Before placing an order, Genie will show the exact cart. You can approve, reject or change it. A change requires a new preview. Orders above ₹2,000 require an extra amount check. Genie will also ask before cancelling a placed order.
@@ -143,7 +145,9 @@ Tests used the [public Vercel domain](https://twiggy-genie-omega-roan.vercel.app
 
 Production latency varied. One measured request took about 27 seconds from the initial chat POST to the preview, excluding session setup. Several browser checks exceeded local timeouts and passed with longer waits. One browser cancellation attempt timed out. On retry, requesting cancellation immediately after placement showed the confirmation prompt and returned `CANCELLED`. The simulator’s 30-second cancellation window starts at placement.
 
-**Known clarification issue.** With an empty cart, “make it two” correctly prompted “Which dish should I make two?”. Answering “Pav Bhaji” produced another question instead of a two-item preview. No order was placed. The separate “yes, but make it two” check with a populated cart timed out in Chromium. Follow-up API checks encountered connection or request failures, so the live quantity-edit path remains unverified. Check the cart and preview before approving.
+**Local latency patch, pending redeployment.** Genie now verifies identity once per chat request, combines database reads and displays streamed text immediately. Public MCP authentication remains per request. With a simulated database delay, the median five-tool preview fell from 4.75 s to 2.40 s in the [local benchmark](TESTING.md#genie-latency). This excludes Gemini and hosting overhead. The production timing above remains the last live observation. No new environment variables or migrations are needed for this patch.
+
+**Multi-turn fix, pending redeployment.** The previous hosted build repeated a question after “Make it two” → “Pav Bhaji”. Its separate “yes, but make it two” check timed out. Both paths now have [local regression coverage](TESTING.md#multi-turn-clarifications). Recheck them on the next deployment. No schema or configuration changes are needed.
 
 ### Earlier local checks
 

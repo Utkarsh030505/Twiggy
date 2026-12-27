@@ -14,6 +14,7 @@
     "test": "vitest run",
     "db:migrate": "tsx scripts/migrate.ts",
     "db:seed": "tsx scripts/seed.ts",
+    "check:latency": "tsx scripts/check-latency.ts",
     "check:db": "tsx scripts/check-db.ts",
     "eval": "tsx scripts/evaluate.ts",
     "eval:local": "tsx scripts/local-eval.ts",

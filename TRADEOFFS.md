@@ -2,6 +2,11 @@
 
 **23 December 2026 · Plan v1.1.** The project owner approved option A and then requested resumable Human-in-the-Loop (HITL) decisions with LangGraph. This changes D08 and adds D15–D18. The public MCP contract and commerce safeguards remain unchanged.
 
+## Multi-turn clarification · 27 December 2026
+
+- Store a missing dish or quantity in the LangGraph checkpoint. A direct answer to a quantity edit needs no model call. When the cart is empty the reply must match a compatible menu dish by name, ignoring case and trailing punctuation. This can require another answer for a nickname, variant or unavailable dish. Genie does not substitute a cuisine, restaurant or unrelated item.
+- For existing lines prefer an exact match, then a unique whole-word match. Recheck the revision and ask for a repeat when the edit is no longer clear. Keep the final preview and consent separate.
+
 ## Bonus decisions · 27 December 2026
 
 - Browser speech avoids a new server audio pipeline. Recognition availability, network processing and accents depend on the browser. An editable draft keeps recognition mistakes away from automatic submission.
@@ -17,7 +22,7 @@
 
 ## Phase 3 decisions · 27 December 2026
 
-**D26.** A shared authenticated HTTP handler gives web Genie and remote MCP clients identical tools. The web client runs its HTTP adapter within the app to avoid forwarding credentials through a user-controlled origin. External transport remains covered by the standalone MCP checks.
+**D26.** Genie authenticates once per HTTP request and reuses that owner only within the current turn. This removes repeated database lookups during MCP setup and tool calls. Token expiry or revocation takes effect on the next Genie request. Public /mcp checks every request independently. Both paths use the same SDK tools, transaction-scoped owner and checkout rules.
 
 **D27.** Gemini proposes structured intent. Code checks dishes and formats the response, so users see actual commerce totals. Tool calls stream immediately. Text chunks are produced from the grounded result after execution. This trades conversational variety for predictable approval and cost.
 
@@ -56,7 +61,7 @@
 | ID | Decision | Alternative and consequence | What to verify |
 | --- | --- | --- | --- |
 | D04 | Use A with the current patched Next.js 16 and Node 24 LTS releases | Separate services add deployment work. One deployment shares failures. | Public route smoke test on day one |
-| D05 | Use the official MCP SDK v2 and HTTP client through the public contract | Calling commerce functions directly from Genie saves latency but misses protocol and auth regressions | Both contemporary and 2025-style clients can list and call all tools |
+| D05 | Use the official MCP SDK v2 and HTTP client with shared tool schemas and separate web and public authentication boundaries | Calling commerce functions directly from Genie saves latency but misses protocol and auth regressions | Both contemporary and 2025-style clients can list and call all tools |
 | D06 | Use Supabase Auth for the web, scoped opaque credentials for MCP and fresh isolated evaluation users | A full third-party OAuth enrollment flow improves client breadth but adds setup outside the supplied bearer contract | Verify Inspector and publish an honest client compatibility list |
 | D07 | Use parameterized SQL, row-level isolation and explicit transactions | An ORM reduces SQL authoring but does not remove concurrency tests or locking requirements | Test concurrent placement and cross-user requests through the deployed endpoint |
 | D08 · Revised | Use LangGraph for TypeScript to route workflows and Google's SDK for bounded Gemini calls | The original SDK-only loop covered basic confirmation. Implementing durable resumption manually would require custom pause handling, replay and persistence. | Resume a saved task through the same thread. Check model calls across all turns. |

@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { asOwner, type Tx } from "./db";
+import { asOwner, textParam, uuidParam, type Tx } from "./db";
 import {
-  buyer,
+  buyerSchema,
   catalogue,
   item,
   effective,
@@ -51,16 +51,23 @@ export async function context(tx: Tx, owner: string) {
   // Serialize edits and checkout before inspecting a receipt or a pending preview.
   const [row] =
     await tx`select revision,constraints_json,preview_id,preview from twiggy.carts
-    where owner_id=${owner} for update`;
+    where owner_id=${uuidParam(tx, owner)} for update`;
   requireRule(row, "NO_CART", "Complete your profile first.");
   await tx`select pg_advisory_xact_lock_shared(825401)`;
-  const profile = await buyer(tx, owner, true);
-  const lines =
-    await tx`select dish_id,quantity from twiggy.cart_lines where owner_id=${owner}`;
+  // Read the lines only after acquiring the cart lock. A competing edit may
+  // have committed while the lock was pending, so this needs a new snapshot.
+  const lines = await tx`select
+    p.city,p.lat,p.lng,p.address,p.revision,p.diet,p.allergens,p.budget_paise/100 budget,
+    l.dish_id,l.quantity from twiggy.profiles p
+    left join twiggy.cart_lines l on l.owner_id=p.owner_id
+    where p.owner_id=${uuidParam(tx, owner)} for share of p`;
+  const profile = buyerSchema.parse(lines[0]);
   return {
     row,
     profile,
-    lines: new Map<string, number>(lines.map((r) => [r.dish_id, r.quantity])),
+    lines: new Map<string, number>(
+      lines.filter((r) => r.dish_id).map((r) => [r.dish_id, r.quantity]),
+    ),
     limits: restrictions.parse(row.constraints_json),
   };
 }
@@ -118,13 +125,13 @@ export async function persist(
   lines: Map<string, number>,
   limits: Limits,
 ) {
-  await tx`delete from twiggy.cart_lines where owner_id=${owner}`;
+  await tx`delete from twiggy.cart_lines where owner_id=${uuidParam(tx, owner)}`;
   if (!lines.size)
-    await tx`delete from twiggy.group_links where owner_id=${owner}`;
+    await tx`delete from twiggy.group_links where owner_id=${uuidParam(tx, owner)}`;
   if (lines.size)
     await tx`insert into twiggy.cart_lines ${tx([...lines].map(([dish_id, quantity]) => ({ owner_id: owner, dish_id, quantity })))}`;
   await tx`update twiggy.carts set revision=revision+1,constraints_json=${tx.json(limits)},
-    preview_id=null,preview=null,expires_at=null where owner_id=${owner}`;
+    preview_id=null,preview=null,expires_at=null where owner_id=${uuidParam(tx, owner)}`;
 }
 export function edit(owner: string, input: Edit) {
   return asOwner(owner, async (tx) => {
@@ -148,7 +155,7 @@ export async function editLocked(
   if (key) {
     const [receipt] =
       await tx`select request=${tx.json(input)}::jsonb as same,result from twiggy.edit_receipts
-        where owner_id=${owner} and operation_id=${key}`;
+        where owner_id=${uuidParam(tx, owner)} and operation_id=${textParam(tx, key)}`;
     if (receipt) {
       requireRule(
         receipt.same,
@@ -200,9 +207,9 @@ export async function editLocked(
   }
   if (op !== "remove") validateCart(cart);
   if (op === "swap")
-    await tx`delete from twiggy.group_links where owner_id=${owner} and restaurant_id<>${cart.restaurant_id}`;
+    await tx`delete from twiggy.group_links where owner_id=${uuidParam(tx, owner)} and restaurant_id<>${cart.restaurant_id}`;
   await persist(tx, owner, lines, c.limits);
   if (key)
-    await tx`insert into twiggy.edit_receipts values (${owner},${key},${tx.json(input)},${tx.json(cart)})`;
+    await tx`insert into twiggy.edit_receipts values (${uuidParam(tx, owner)},${textParam(tx, key)},${tx.json(input)},${tx.json(cart)})`;
   return cart;
 }

@@ -4,6 +4,10 @@ Record user-visible changes, contract changes, safety decisions, migrations and 
 
 ## Unreleased · 27 December 2026
 
+- Fixed the repeated dish question after “Make it two.” Genie carries the quantity through reloads, asks users to repeat unclear requests and requires fresh approval after changes. Added multi-turn browser, API and recovery tests.
+
+- Reduced Genie database round trips, overlapped cart and checkpoint reads on restore and removed the browser’s 40 ms pause per text chunk. Added a [local latency benchmark](TESTING.md#genie-latency). No migration or configuration change is required for this patch.
+
 - Added browser dictation and read-aloud controls, Hinglish commands and replies, and time-of-day meal suggestions.
 - Added expiring shared carts with guest menu access, revision checks and host-only approval. Apply migration 004 before deploying.
 - Fixed a single dish keyword matching an unrelated restaurant name. A dosa request now checks the dish or cuisine unless the full restaurant is named.

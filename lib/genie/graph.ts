@@ -8,13 +8,19 @@ import {
 } from "@langchain/langgraph";
 import { z } from "zod";
 import { createCheckpointer } from "../checkpoints";
-import { asOwner } from "../db";
+import { asOwner, uuidParam } from "../db";
 import { revokePreview, type previewOutput } from "../orders";
 import { editInput } from "../cart";
 import { narrow, type Limits } from "../menu";
 import { hash, ToolFailure, type Call, type EventSink } from "./tools";
 import { isHinglish, translateRequest, localReply } from "./hinglish";
-import { interpret } from "./intent";
+import {
+  interpret,
+  simple,
+  quantityAnswer,
+  repeatRequest,
+  type Plan,
+} from "./intent";
 
 export const feedback = z.strictObject({
   text: z.string().trim().min(1).max(500),
@@ -32,7 +38,10 @@ type Decision = {
   expires?: string;
   total?: number;
   revision?: number;
-  context?: string;
+  context?: string; // Older checkpoints only.
+  missing?: "dish" | "quantity";
+  plan?: Plan;
+  milder?: boolean;
 };
 type Message = { who: "me" | "genie"; text: string };
 const State = new StateSchema({
@@ -84,7 +93,13 @@ export function matchesQuery(
   );
 }
 
-export function workflow(owner: string, call: Call, send: EventSink) {
+function workflow(
+  owner: string,
+  call: Call,
+  send: EventSink,
+  budget: number,
+  previewId: string | null,
+) {
   const graph = new StateGraph(State)
     .addNode(
       "act",
@@ -106,8 +121,12 @@ export function workflow(owner: string, call: Call, send: EventSink) {
           calls,
         });
         const ask = (d: Decision) => reply(d.question, d);
-        const clarify = (question: string) =>
-          ask({ question, reason: "question", context: text.slice(-500) });
+        const clarify = (
+          question = repeatRequest,
+          details: Partial<
+            Pick<Decision, "plan" | "missing" | "revision" | "milder">
+          > = {},
+        ) => ask({ question, reason: "question", ...details });
         const review = async () => ask(summary(await call("preview_order")));
         try {
           if (pending) {
@@ -126,11 +145,8 @@ export function workflow(owner: string, call: Call, send: EventSink) {
             )
               return ask(pending);
             if (pending.ref) {
-              const id = await asOwner(owner, async (tx) => {
-                const [r] =
-                  await tx`select preview_id from twiggy.carts where owner_id=${owner}`;
-                return r?.preview_id as string | undefined;
-              });
+              // The commerce transaction rechecks the live ID, revision and expiry.
+              const id = previewId;
               if (id && hash(id) === pending.ref) {
                 if (yes) {
                   if (pending.reason === "amount")
@@ -168,8 +184,6 @@ export function workflow(owner: string, call: Call, send: EventSink) {
                   : "Preparation has started. This order can’t be cancelled.",
               );
             }
-            if (pending.reason === "question" && !input.edit)
-              text = (pending.context + " — " + text).slice(-650);
           }
           if (input.edit) {
             const cart = await call("add_to_cart", {
@@ -182,25 +196,86 @@ export function workflow(owner: string, call: Call, send: EventSink) {
                 : "Your cart is empty.",
             );
           }
+          if (pending?.reason === "question" && approval(text))
+            return ask({ ...pending, question: repeatRequest });
           if (approval(text))
             return reply(
               "There’s no current approval. Review your cart first.",
             );
           const cart = await call("view_cart");
           send({ cart });
-          if (calls >= 4)
-            return reply("Let’s start a fresh request. Your cart is saved.");
-          const p = await interpret(
-            text,
-            cart,
-            (event) => {
-              if (event.modelRequest) calls++;
-              send(event);
-            },
-            4 - calls,
-          );
+          const question = pending?.reason === "question" ? pending : undefined;
+          // Older checkpoints retained just the original message. Only recover
+          // deterministic quantity requests, never concatenate unrelated replies.
+          const legacy = question?.context
+            ? simple(question.context)
+            : undefined;
+          const prior =
+            question?.plan ?? (legacy?.action === "set" ? legacy : undefined);
+          const missing =
+            question?.missing ??
+            (prior?.action === "set" && prior.quantity ? "dish" : undefined);
+          let p: Plan;
+          let namedDish = false;
+          const command =
+            missing === "quantity" && quantityAnswer(text)
+              ? undefined
+              : simple(text);
+          if (prior && missing && !command) {
+            if (
+              question?.revision !== undefined &&
+              question.revision !== cart.revision
+            )
+              return clarify(
+                "Your cart changed. Could you repeat your request?",
+              );
+            if (missing === "quantity") {
+              const quantity = quantityAnswer(text);
+              if (!quantity)
+                return clarify(repeatRequest, {
+                  plan: prior,
+                  missing,
+                  revision: cart.revision,
+                });
+              p = { ...prior, quantity };
+            } else {
+              const name = text
+                .replace(/[.!]+$/, "")
+                .replace(/,?\s+please$/i, "")
+                .trim();
+              if (!name || name.length > 75) return clarify(repeatRequest);
+              if (
+                !cart.items.length &&
+                prior.action === "set" &&
+                prior.quantity
+              ) {
+                // A named dish completes an empty-cart request. Require a real
+                // dish name, never fall back to a cuisine or restaurant match.
+                p = { ...prior, action: "order", query: name };
+                namedDish = true;
+              } else p = { ...prior, target: name };
+            }
+          } else {
+            if (command?.action === "clarify" && prior && missing)
+              return ask({ ...question!, question: repeatRequest });
+            if (calls >= 4 && !command)
+              return reply("Let’s start a fresh request. Your cart is saved.");
+            p =
+              command ??
+              (await interpret(
+                text,
+                cart,
+                (event) => {
+                  if (event.modelRequest) calls++;
+                  send(event);
+                },
+                4 - calls,
+              ));
+            if (question?.plan?.limits)
+              p.limits = narrow(question.plan.limits, p.limits ?? {});
+          }
           if (p.action === "clarify")
-            return clarify(p.question || "Which dish did you have in mind?");
+            return clarify(p.question || repeatRequest, { plan: p });
           if (p.action === "track" || p.action === "cancel") {
             if (!lastOrder)
               return reply("There’s no order to track in this chat.");
@@ -226,18 +301,51 @@ export function workflow(owner: string, call: Call, send: EventSink) {
                     .join(", ") + ` · ₹${cart.total}`
                 : "Your cart is empty.",
             );
-          const target = cart.items.filter(
-            (i) =>
-              !p.target ||
-              i.name.toLowerCase().includes(p.target.toLowerCase()),
+          const target = p.target?.trim().toLowerCase();
+          const exact = cart.items.filter(
+            (i) => i.name.toLowerCase() === target,
           );
-          const selected = target.length === 1 ? target[0] : undefined;
+          const candidates = exact.length
+            ? exact
+            : cart.items.filter(
+                (i) =>
+                  !target ||
+                  (" " + i.name.toLowerCase() + " ").includes(
+                    " " + target + " ",
+                  ),
+              );
+          const selected = candidates.length === 1 ? candidates[0] : undefined;
           const editing = ["set", "remove", "swap"].includes(p.action);
-          if (editing && !selected)
-            return clarify("Which dish should I change?");
+          if (editing && !selected) {
+            if (missing === "dish" && !command)
+              return ask({ ...question!, question: repeatRequest });
+            if (
+              !cart.items.length &&
+              (p.action !== "set" || !p.quantity || target)
+            )
+              return clarify(
+                "Your cart is empty. Could you repeat your request with the dish and quantity?",
+              );
+            const label = p.quantity === 2 ? "two" : p.quantity;
+            return clarify(
+              p.action === "set" && label
+                ? "Which dish should I make " + label + "?"
+                : "Which dish should I change?",
+              {
+                plan: p,
+                missing: "dish",
+                revision: cart.revision,
+                milder: /less spicy|milder/i.test(text),
+              },
+            );
+          }
           if (p.action === "set" || p.action === "remove") {
             if (p.action === "set" && !p.quantity)
-              return clarify("How many should I put in your cart?");
+              return clarify("How many should I put in your cart?", {
+                plan: p,
+                missing: "quantity",
+                revision: cart.revision,
+              });
             const updated = await call("add_to_cart", {
               operation: p.action,
               dish_id: selected!.id,
@@ -251,7 +359,10 @@ export function workflow(owner: string, call: Call, send: EventSink) {
           }
           const qty =
             p.quantity ?? (p.action === "swap" ? selected?.quantity : 1) ?? 1;
-          const less = /less spicy|milder/i.test(text) && selected;
+          const less =
+            (/less spicy|milder/i.test(text) ||
+              (missing === "dish" && !command && question?.milder)) &&
+            selected;
           if (less && less.spice_level === 0)
             return reply("That dish is already at the lowest spice level.");
           const limits: Limits = p.limits ?? {};
@@ -266,7 +377,9 @@ export function workflow(owner: string, call: Call, send: EventSink) {
             .flatMap((r) => r.dishes.map((d) => ({ ...d, r })))
             .filter((d) => {
               return (
-                matchesQuery(query, d.name, d.r.name, d.r.cuisine) &&
+                (namedDish
+                  ? d.name.toLowerCase() === query
+                  : matchesQuery(query, d.name, d.r.name, d.r.cuisine)) &&
                 (p.action !== "swap" || d.id !== selected?.id) &&
                 (!cart.items.length ||
                   p.action === "find" ||
@@ -275,6 +388,11 @@ export function workflow(owner: string, call: Call, send: EventSink) {
               );
             })
             .sort((a, b) => b.rating - a.rating || a.price - b.price);
+          if (!options.length && namedDish)
+            return clarify(
+              "I couldn’t match that to an available dish within your limits. Could you repeat the dish name?",
+              { plan: prior, missing: "dish", revision: cart.revision },
+            );
           if (!options.length)
             return reply(
               "I couldn’t find a matching dish within your food and delivery limits. Try a different dish or cuisine.",
@@ -289,15 +407,6 @@ export function workflow(owner: string, call: Call, send: EventSink) {
                 )
                 .join("\n"),
             );
-          const budget = Number(
-            (
-              await asOwner(
-                owner,
-                (tx) =>
-                  tx`select budget_paise/100 budget from twiggy.profiles where owner_id=${owner}`,
-              )
-            )[0]?.budget,
-          );
           const room =
             Math.min(filters.max_price ?? budget, budget) -
             cart.total +
@@ -346,20 +455,57 @@ export function workflow(owner: string, call: Call, send: EventSink) {
     .compile({ checkpointer: (saver ??= createCheckpointer()) });
   return graph;
 }
+type Session = {
+  owner_id: string;
+  id: string;
+  thread_id: string;
+  version: number;
+  busy: boolean;
+  budget: number;
+  preview_id: string | null;
+  latest: string | null;
+  confirmation: string | null;
+};
+
+// Only server-side callers supply the authenticated owner. This snapshot never
+// enters checkpoint state or the browser. Tool writes revalidate live data.
+export function loadSession(owner: string, restoring: boolean) {
+  return asOwner(owner, async (tx) => {
+    const id = uuidParam(tx, owner);
+    const read = () => tx<Session[]>`
+      select s.owner_id,s.id,s.thread_id,s.version,coalesce(s.busy_until>now(),false) busy,
+        p.budget_paise/100 budget,c.preview_id,
+        ${restoring ? tx`o.id as latest,o.confirmation_id as confirmation` : tx`null as latest,null as confirmation`}
+      from twiggy.sessions s join twiggy.profiles p using(owner_id)
+      join twiggy.carts c using(owner_id)
+      ${
+        restoring
+          ? tx`left join lateral (
+        select id,confirmation_id from twiggy.orders where owner_id=s.owner_id
+        order by placed_at desc limit 1
+      ) o on true`
+          : tx``
+      }
+      where s.owner_id=${id}`;
+    const [existing] = await read();
+    if (existing) return existing;
+    await tx`insert into twiggy.sessions(owner_id)
+      select owner_id from twiggy.profiles where owner_id=${id} on conflict do nothing`;
+    const [created] = await read();
+    return created ?? null;
+  });
+}
 export async function conversation(
   owner: string,
   input: Input | undefined,
   call: Call,
   send: EventSink,
+  session?: Session,
 ) {
-  const row = await asOwner(owner, async (tx) => {
-    await tx`insert into twiggy.sessions(owner_id) values(${owner}) on conflict do nothing`;
-    const [s] =
-      await tx`select *,busy_until>now() busy from twiggy.sessions where owner_id=${owner}`;
-    return s;
-  });
+  const row = session ?? (await loadSession(owner, !input));
+  if (!row || row.owner_id !== owner) throw Error("STALE");
   const config = { configurable: { thread_id: String(row.thread_id) } };
-  const graph = workflow(owner, call, send);
+  const graph = workflow(owner, call, send, row.budget, row.preview_id);
   let state = await graph.getState(config);
   const current = () => state.tasks.flatMap((t) => t.interrupts)[0]?.id ?? null;
   let version = Number(row.version);
@@ -376,9 +522,9 @@ export async function conversation(
       (
         tx,
       ) => tx`update twiggy.sessions set version=version+1,busy_until=now()+interval '150 seconds',
- replies=array_append(replies,${input.reply}::uuid),updated_at=now()
- where owner_id=${owner} and version=${version} and (busy_until is null or busy_until<now())
- and not (${input.reply}::uuid=any(replies)) returning version`,
+ replies=array_append(replies,${uuidParam(tx, input.reply)}),updated_at=now()
+ where owner_id=${uuidParam(tx, owner)} and version=${tx.typed(version, 23)} and (busy_until is null or busy_until<now())
+ and not (${uuidParam(tx, input.reply)}=any(replies)) returning version`,
     );
     if (!claimed.length) throw Error("STALE");
     version++;
@@ -394,7 +540,7 @@ export async function conversation(
       await asOwner(
         owner,
         (tx) =>
-          tx`update twiggy.sessions set busy_until=null where owner_id=${owner} and version=${version}`,
+          tx`update twiggy.sessions set busy_until=null where owner_id=${uuidParam(tx, owner)} and version=${tx.typed(version, 23)}`,
       );
     }
   }
@@ -403,11 +549,10 @@ export async function conversation(
   // Commerce may have committed before the worker saved the next checkpoint.
   // Recover only a matching receipt. Reading a thread must never replay a write.
   if (!input && !row.busy) {
-    const [latest] = await asOwner(
-      owner,
-      (tx) => tx`select id,confirmation_id
-      from twiggy.orders where owner_id=${owner} order by placed_at desc limit 1`,
-    );
+    const latest =
+      row.latest && row.confirmation
+        ? { id: row.latest, confirmation_id: row.confirmation }
+        : null;
     if (
       latest &&
       latest.id !== lastOrder &&

@@ -2,6 +2,41 @@
 
 **Plan v1.1 · Updated 27 December 2026.** The acceptance checks below apply to the [four project phases](PROJECT_PLAN.md). Results cover all four phases locally.
 
+## Multi-turn clarifications
+
+On 27 December 2026 the local production build passed 73 unit tests and 10 Playwright browser/API tests. TypeScript, ESLint, checkpoint recovery, the reliability suite and the zero-delay latency control passed. The original live Gemini evaluation remains unchanged. No live inference or hosted deployment was used for this patch.
+
+Use a seeded loopback PostgreSQL database and local Auth. Run `npm test`, `npm run build`, `npm run test:e2e`, `npm run check:checkpoint` and `npm run check:reliability`. For the direct reliability check leave Gemini and fixture mode disabled. To isolate the four new browser/API scenarios run `npm run test:e2e -- clarification`.
+
+| Scenario | Verified behavior |
+| --- | --- |
+| Empty cart, “Make it two.”, reload, “Pav Bhaji.” | One question, then two portions in a preview. No extra question or purchase. |
+| Uncertain answer, “yes”, a cuisine or an incompatible dish | No cart write or order. A later valid dish completes the original quantity. |
+| Two cart lines, then a named reply | Only the selected line changes. A missing count accepts a numeric answer. A qualified yes requires review again. |
+| Both portions exceed the budget | Cart stays empty. Genie never silently reduces the count. |
+| Replayed answer or concurrent cart change | Duplicate reply fails. An external edit invalidates the pending target. The direct check verifies persisted quantities and zero orders without calling Gemini. |
+
+After redeployment, repeat the first case with a vegetarian Bengaluru demo. Verify a fresh preview after “yes, but make it two” on a single-item cart. Decline and check order history. Separately verify unclear free-form requests with live Gemini.
+
+## Genie latency
+
+Run `npm run check:latency -- 20` with a seeded, disposable database at `127.0.0.1` and the restricted runtime user. Use `-- 0` for a loopback control. The script rejects non-loopback databases. Each run creates four synthetic profiles and four simulated orders. It exercises the Genie route handlers, SDK transport, PostgreSQL, LangGraph checkpoints and fixture intent parsing. It checks a ₹272 vegetarian, peanut-free preview, a preserved approval interrupt after reload, explicit approval and an empty cart after placement.
+
+The table compares commit `bba64a1` with this local patch. Each value is the median of three fresh profiles after discarding one warm-up. A loopback proxy delays each inbound PostgreSQL TCP data chunk by a nominal 20 ms. Chunk counts measure network traffic, not SQL statement counts. Scheduling and packet boundaries vary.
+
+| Stage | Before | After | Median DB chunks before → after |
+| --- | ---: | ---: | ---: |
+| Open Genie | 1,751 ms | 662 ms | 62 → 17 |
+| Preview with five tools | 4,746 ms | 2,401 ms | 172 → 74 |
+| Restore pending approval | 1,818 ms | 490 ms | 64 → 16 |
+| Approve and refresh cart | 3,120 ms | 1,537 ms | 112 → 44 |
+
+The zero-delay control on the patched version measured 28 ms to open, 133 ms to preview, 25 ms to reload and 70 ms to approve. The same local build passed type checking, lint, 58 unit tests, six Chromium flows and the database, commerce, checkpoint, worker-recovery and public MCP client checks. The recovery suite also verifies that opening Genie leaves the synthetic user with a single bearer.
+
+Timings cover each route through the final stream event. They exclude token issuance, browser rendering, network access to Vercel, cold starts and live Gemini inference. The earlier 27-second hosted preview used a different environment and cannot serve as this benchmark’s baseline.
+
+After redeployment, use the browser Network panel to time initial GET, first POST through preview, reload and approval separately. Repeat with fresh demo profiles, record cold and warm samples separately and check that cancellation is still possible within 30 seconds of placement. Verify a signed-in profile separately and rerun the public MCP client check. Keep credentials and chat payloads out of timing reports.
+
 ## Bonus build verification
 
 Use a dedicated loopback database, the restricted runtime login, local Auth and the original catalogue. Apply all four migrations. No live Gemini quota is needed for these tests.

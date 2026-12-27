@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { isDeepStrictEqual } from "node:util";
-import { asOwner, type Tx } from "./db";
+import { asOwner, uuidParam, type Tx } from "./db";
 import { buildCart, cartOutput, context, persist, validateCart } from "./cart";
 import { CommerceError, requireRule } from "./menu";
 
@@ -25,7 +25,7 @@ async function checkout(tx: Tx, owner: string, id?: string) {
   const c = await context(tx, owner);
   if (id && c.row.preview_id !== id) {
     const [order] =
-      await tx`select id from twiggy.orders where confirmation_id=${id} and owner_id=${owner}`;
+      await tx`select id from twiggy.orders where confirmation_id=${uuidParam(tx, id)} and owner_id=${uuidParam(tx, owner)}`;
     if (order)
       throw new CommerceError("CONSUMED", "Already ordered.", order.id);
     throw new CommerceError("INVALID_CONFIRMATION", "Request a new preview.");
@@ -46,7 +46,7 @@ async function checkout(tx: Tx, owner: string, id?: string) {
       "Checkout details changed. Preview again.",
     );
     const [valid] =
-      await tx`select 1 from twiggy.carts where owner_id=${owner} and expires_at>clock_timestamp()`;
+      await tx`select 1 from twiggy.carts where owner_id=${uuidParam(tx, owner)} and expires_at>clock_timestamp()`;
     requireRule(valid, "EXPIRED", "Preview expired. Preview again.");
   }
   return { data, review: c.row.preview?.review };
@@ -65,7 +65,7 @@ export function preview(owner: string, input: z.infer<typeof previewInput>) {
     const pending = data.requires_amount_review && !review_id;
     const [row] = await tx`update twiggy.carts set preview_id=gen_random_uuid(),
       preview=${tx.json({ data, review: pending })},expires_at=clock_timestamp()+interval '5 minutes'
-      where owner_id=${owner} returning preview_id,expires_at`;
+      where owner_id=${uuidParam(tx, owner)} returning preview_id,expires_at`;
     return previewOutput.parse({
       ...data,
       confirmation_id: row.preview_id,
@@ -77,7 +77,7 @@ export function preview(owner: string, input: z.infer<typeof previewInput>) {
 export function revokePreview(owner: string, id: string) {
   return asOwner(owner, async (tx) => {
     await tx`update twiggy.carts set preview=null,preview_id=null,expires_at=null
-      where owner_id=${owner} and preview_id=${id}`;
+      where owner_id=${uuidParam(tx, owner)} and preview_id=${uuidParam(tx, id)}`;
   });
 }
 
@@ -150,7 +150,7 @@ export function place(
       OrderRow[]
     >`insert into twiggy.orders(owner_id,confirmation_id,snapshot)
       select owner_id,preview_id,preview->'data' from twiggy.carts
-      where owner_id=${owner} and preview_id=${id} and expires_at>clock_timestamp()
+      where owner_id=${uuidParam(tx, owner)} and preview_id=${uuidParam(tx, id)} and expires_at>clock_timestamp()
       returning *,clock_timestamp() as observed`;
     requireRule(row, "EXPIRED", "Request a fresh preview.");
     await persist(tx, owner, new Map(), {});
@@ -164,15 +164,15 @@ export function order(
 ) {
   return asOwner(owner, async (tx) => {
     if (cancel) {
-      await tx`select id from twiggy.orders where owner_id=${owner} and id=${id} for update`;
+      await tx`select id from twiggy.orders where owner_id=${uuidParam(tx, owner)} and id=${uuidParam(tx, id)} for update`;
       await tx`update twiggy.orders set cancelled_at=statement_timestamp()
-        where owner_id=${owner} and id=${id} and cancelled_at is null
+        where owner_id=${uuidParam(tx, owner)} and id=${uuidParam(tx, id)} and cancelled_at is null
         and statement_timestamp()<placed_at+interval '30 seconds'`;
     }
     const [row] = await tx<
       OrderRow[]
     >`select *,clock_timestamp() as observed from twiggy.orders
-      where owner_id=${owner} and id=${id}`;
+      where owner_id=${uuidParam(tx, owner)} and id=${uuidParam(tx, id)}`;
     requireRule(row, "NOT_FOUND", "Order unavailable.");
     return result(row);
   });
@@ -181,8 +181,10 @@ export function order(
 export function orderHistory(owner: string, page: number) {
   const size = 8;
   return asOwner(owner, async (tx) => {
-    const rows = await tx<OrderRow[]>`select id, snapshot, placed_at, cancelled_at, clock_timestamp() as observed
-      from twiggy.orders where owner_id=${owner}
+    const rows = await tx<
+      OrderRow[]
+    >`select id, snapshot, placed_at, cancelled_at, clock_timestamp() as observed
+      from twiggy.orders where owner_id=${uuidParam(tx, owner)}
       order by placed_at desc, id desc limit ${size + 1} offset ${(page - 1) * size}`;
     const orders = rows.slice(0, size).map((row) => {
       const { restaurant_name, items, total } = snapshot.parse(row.snapshot);
