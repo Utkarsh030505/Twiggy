@@ -15,6 +15,8 @@ The stack uses Next.js 16 and TypeScript on Node.js 24 LTS, LangGraph, Supabase 
 3. Ask “Order something spicy under ₹300 in 30 minutes, no peanuts”. Check the trace, quantity, total, destination and estimated arrival. Type a change or use the cart controls. Submit only after reviewing the current preview. Use **Stop** to decline. Reopen **Continue chat** after reload to finish a decision.
 4. Use **Track** or ask to cancel after placing an order. The simulator advances independently. Tracking updates on request.
 
+Saving preferences returns you to the marketplace. Signed-in customers can open **Profile → Order history** to see their orders, newest first. Temporary demo orders stay separate from signed-in accounts.
+
 ## Open the prepared Windows workspace
 
 Open [Twiggy Genie](http://127.0.0.1:3585). If the server is stopped, run `node .local/start.mjs` from the Twiggy folder. The launcher uses the pinned Node release and the project's existing `.env`. The hosted database is already initialized. No setup or seed command is needed for normal use.

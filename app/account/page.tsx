@@ -1,6 +1,7 @@
 "use client";
 
 import { Mark } from "../mark";
+import { OrderHistory } from "./order-history";
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState, type FormEvent } from "react";
@@ -138,6 +139,7 @@ export default function Home() {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [history, setHistory] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -185,15 +187,15 @@ export default function Home() {
     const values = new FormData(event.currentTarget);
     void perform(async () => {
       if (account) {
-        const data = await request("/api/profile", "PUT", {
+        await request("/api/profile", "PUT", {
           city: values.get("city"),
           budget: Number(values.get("budget")),
           diet: values.get("diet"),
           allergens: values.getAll("allergens"),
           address: values.get("address"),
         });
-        setAccount(data);
-        setNotice("Preferences saved.");
+        // Reload the marketplace with the newly saved profile and delivery city.
+        window.location.replace("/");
         return;
       }
       const result = await request(
@@ -221,6 +223,7 @@ export default function Home() {
     void perform(async () => {
       await request("/api/auth/logout", "POST");
       setAccount(null);
+      setHistory(false);
       switchMode(false);
     });
   }
@@ -230,7 +233,10 @@ export default function Home() {
       <main className={account ? "signed" : undefined}>
         <aside className="poster">
           <Link href="/" aria-label="Browse restaurants">
-            <span className="logo"><Mark />twiggy</span>
+            <span className="logo">
+              <Mark />
+              twiggy
+            </span>
           </Link>
           <div className="art">
             <h2>
@@ -259,104 +265,137 @@ export default function Home() {
                     </button>
                   </div>
                 )}
-                <h1>
-                  {account
-                    ? "Food preferences"
-                    : signup
-                      ? "Create an account"
-                      : "Welcome back"}
-                </h1>
-                <p className="intro">
-                  {account
-                    ? "Use fictional details for this demo. Delivery estimates use the centre of your city."
-                    : signup
-                      ? "Set your food preferences for the demo."
-                      : "Sign in to manage your food preferences."}
-                </p>
-                {account?.profile && (
-                  <Link className="link" href="/">
+                {account && (
+                  <div
+                    className="profileViews"
+                    role="group"
+                    aria-label="Profile sections"
+                  >
+                    <button
+                      disabled={pending}
+                      aria-pressed={!history}
+                      onClick={() => setHistory(false)}
+                    >
+                      Preferences
+                    </button>
+                    <button
+                      disabled={pending}
+                      aria-pressed={history}
+                      onClick={() => setHistory(true)}
+                    >
+                      Order history
+                    </button>
+                  </div>
+                )}
+                {history && account && <OrderHistory />}
+                <div hidden={history}>
+                  <h1>
+                    {account
+                      ? "Food preferences"
+                      : signup
+                        ? "Create an account"
+                        : "Welcome back"}
+                  </h1>
+                  <p className="intro">
+                    {account
+                      ? "Use fictional details for this demo. Delivery estimates use the centre of your city."
+                      : signup
+                        ? "Set your food preferences for the demo."
+                        : "Sign in to manage your food preferences."}
+                  </p>
+                  <form
+                    key={account ? "profile" : signup ? "signup" : "login"}
+                    onSubmit={submit}
+                    onChange={() => {
+                      setNotice("");
+                      setError("");
+                    }}
+                  >
+                    {account ? (
+                      <Preferences profile={account.profile} />
+                    ) : (
+                      <>
+                        <label>
+                          Email address
+                          <span className="field">
+                            <Mail className="leading" size={19} />
+                            <input
+                              type="email"
+                              name="email"
+                              autoComplete="email"
+                              maxLength={254}
+                              required
+                              placeholder="you@example.com"
+                            />
+                          </span>
+                        </label>
+                        <label>
+                          Password
+                          <span className="field">
+                            <LockKeyhole className="leading" size={19} />
+                            <input
+                              type={visible ? "text" : "password"}
+                              name="password"
+                              autoComplete={
+                                signup ? "new-password" : "current-password"
+                              }
+                              required
+                              minLength={8}
+                              maxLength={128}
+                              placeholder={
+                                signup
+                                  ? "At least 8 characters"
+                                  : "Enter your password"
+                              }
+                            />
+                            <button
+                              type="button"
+                              className="trailing"
+                              aria-label={
+                                visible ? "Hide password" : "Show password"
+                              }
+                              onClick={() => setVisible(!visible)}
+                            >
+                              {visible ? (
+                                <EyeOff size={20} />
+                              ) : (
+                                <Eye size={20} />
+                              )}
+                            </button>
+                          </span>
+                        </label>
+                      </>
+                    )}
+                    {error && (
+                      <p className="error" role="alert">
+                        {error}
+                      </p>
+                    )}
+                    {notice && (
+                      <p className="notice" role="status">
+                        {notice}
+                      </p>
+                    )}
+                    <button
+                      className="primary"
+                      disabled={pending}
+                      type="submit"
+                    >
+                      {pending
+                        ? "One moment…"
+                        : account
+                          ? "Save preferences"
+                          : signup
+                            ? "Create account"
+                            : "Sign in"}
+                    </button>
+                  </form>
+                </div>
+                {account && (
+                  <Link className="link browse" href="/">
                     ← Browse restaurants
                   </Link>
                 )}
-                <form
-                  key={account ? "profile" : signup ? "signup" : "login"}
-                  onSubmit={submit}
-                  onChange={() => {
-                    setNotice("");
-                    setError("");
-                  }}
-                >
-                  {account ? (
-                    <Preferences profile={account.profile} />
-                  ) : (
-                    <>
-                      <label>
-                        Email address
-                        <span className="field">
-                          <Mail className="leading" size={19} />
-                          <input
-                            type="email"
-                            name="email"
-                            autoComplete="email"
-                            maxLength={254}
-                            required
-                            placeholder="you@example.com"
-                          />
-                        </span>
-                      </label>
-                      <label>
-                        Password
-                        <span className="field">
-                          <LockKeyhole className="leading" size={19} />
-                          <input
-                            type={visible ? "text" : "password"}
-                            name="password"
-                            autoComplete={
-                              signup ? "new-password" : "current-password"
-                            }
-                            required
-                            minLength={8}
-                            maxLength={128}
-                            placeholder={
-                              signup
-                                ? "At least 8 characters"
-                                : "Enter your password"
-                            }
-                          />
-                          <button
-                            type="button"
-                            className="trailing"
-                            aria-label={
-                              visible ? "Hide password" : "Show password"
-                            }
-                            onClick={() => setVisible(!visible)}
-                          >
-                            {visible ? <EyeOff size={20} /> : <Eye size={20} />}
-                          </button>
-                        </span>
-                      </label>
-                    </>
-                  )}
-                  {error && (
-                    <p className="error" role="alert">
-                      {error}
-                    </p>
-                  )}
-                  {notice && (
-                    <p className="notice" role="status">
-                      {notice}
-                    </p>
-                  )}
-                  <button className="primary" disabled={pending} type="submit">
-                    {pending
-                      ? "One moment…"
-                      : account
-                        ? "Save preferences"
-                        : signup
-                          ? "Create account"
-                          : "Sign in"}
-                  </button>
-                </form>
                 {!account && (
                   <p className="change">
                     {signup

@@ -303,3 +303,55 @@
     }
   }
 }
+
+.accountScreen {
+  .profileViews {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    background: #f5eee6;
+    border-radius: 28px;
+    margin-bottom: 26px;
+  }
+  .profileViews button {
+    flex: 1;
+    min-height: 44px;
+    border-radius: 24px;
+    font-size: 14px;
+    font-weight: 650;
+  }
+  .profileViews [aria-pressed="true"] {
+    color: #aa350d;
+    background: white;
+    box-shadow: 0 1px 5px #52250918;
+  }
+  .browse { margin-top: 22px; }
+  .history h1 { margin-bottom: 20px; }
+  .history h2 { font: 700 18px/1.35 "DM Sans Variable", sans-serif; }
+  .history li {
+    padding: 20px 0;
+    border-top: 1px solid #e6dfd9;
+  }
+  .historyLine {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .history p { margin: 7px 0 12px; }
+  .history time, .history p { color: #655c55; font-size: 14px; }
+  .historyLine span {
+    background: #ffebd6;
+    color: #92370e;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 650;
+  }
+  .historyLine span::first-letter { text-transform: uppercase; }
+  .historyLine [data-status="DELIVERED"] { color: #165e37; background: #e4f4e7; }
+  .historyLine [data-status="CANCELLED"] { color: #685f58; background: #f2efed; }
+  .historyEmpty { text-align: center; padding: 34px 0; }
+  .historyEmpty svg { color: #bd3e11; margin: 0 auto 14px; }
+}

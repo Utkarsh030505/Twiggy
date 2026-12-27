@@ -361,6 +361,10 @@ export async function conversation(
     }
   }
   const { messages = [], pending, lastOrder } = state.values;
+  // Restore the latest status and cancellation eligibility when reopening the drawer.
+  if (!input && lastOrder) {
+    send({ order: await call("track_order", { order_id: lastOrder }) });
+  }
   if (input && messages.length) {
     const text = messages.at(-1).text;
     for (const chunk of text.match(/.{1,24}(?:\s|$)/gs) ?? [text])

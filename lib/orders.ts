@@ -177,3 +177,24 @@ export function order(
     return result(row);
   });
 }
+
+export function orderHistory(owner: string, page: number) {
+  const size = 8;
+  return asOwner(owner, async (tx) => {
+    const rows = await tx<OrderRow[]>`select id, snapshot, placed_at, cancelled_at, clock_timestamp() as observed
+      from twiggy.orders where owner_id=${owner}
+      order by placed_at desc, id desc limit ${size + 1} offset ${(page - 1) * size}`;
+    const orders = rows.slice(0, size).map((row) => {
+      const { restaurant_name, items, total } = snapshot.parse(row.snapshot);
+      return {
+        id: row.id,
+        restaurant: restaurant_name,
+        placed: row.placed_at.toISOString(),
+        status: simulate(row.placed_at, row.observed, row.cancelled_at).status,
+        total,
+        items: items.map(({ name, quantity }) => ({ name, quantity })),
+      };
+    });
+    return { orders, more: rows.length > size };
+  });
+}

@@ -845,3 +845,82 @@ body:has(dialog[open]) {
 .market .hero img {
   pointer-events: none;
 }
+
+.recentOrder {
+  background: #fff6ed;
+  border: 1px solid #f6dfca;
+  border-radius: 18px;
+  padding: 18px;
+  margin: 6px 0 20px;
+}
+.orderSummary,
+.orderActions {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+.orderIcon,
+.emptyCart > span {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--red);
+  background: #ffe5ce;
+}
+.orderIcon {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+}
+.orderSummary p,
+.emptyCart p {
+  color: var(--gray);
+  font-size: 14px;
+  margin-top: 4px;
+}
+.orderActions {
+  margin-top: 16px;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.orderActions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 8px;
+  border-radius: 30px;
+  font-size: 14px;
+  font-weight: 630;
+  flex: 1 1 110px;
+}
+.orderActions button:first-child {
+  background: white;
+  border: 1px solid #edc6ac;
+  color: #a6370b;
+}
+.orderActions button:hover:not(:disabled) {
+  background: #ffe5ce;
+}
+.emptyCart {
+  text-align: center;
+  padding: clamp(22px, 6vh, 62px) 8px 8px;
+}
+.emptyCart > span {
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 16px;
+  background: #fff3e7;
+}
+.market .emptyCart h3 {
+  font-size: 21px;
+}
+.emptyCart + .action {
+  gap: 8px;
+  max-width: 240px;
+  margin-inline: auto;
+}
+@media (max-width: 380px) {
+  .recentOrder { padding: 14px; }
+}

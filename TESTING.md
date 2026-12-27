@@ -4,6 +4,8 @@
 
 ## Phase 3 results
 
+The local account browser test also verifies failed-save recovery, successful return to the marketplace, a signed-in simulated order, anonymous history denial and isolation across two accounts.
+
 - TypeScript, ESLint, production build and 49 unit tests passed. The browser suite passed all three Playwright scenarios against the local production build, local Auth and PostgreSQL. TWIGGY_FIXTURES=1 in the test server enables deterministic interpretation on 127.0.0.1 only. The graph, checkpoint saver, HTTP MCP client and database are real.
 - Tested separate account preferences, mobile restaurant search, a refreshed pending preview, “yes, but make it two”, placement, cancellation, rejection, replay denial and two independent approvals for ₹2,100.
 - Checked layouts at 320, 390, 768, 1024 and 1440 pixels with no page-width overflow. The Impeccable changed-file scan returned no findings. A hosted smoke check also reached an interrupt and resumed with a rejection. Screen reader testing and a full accessibility certification remain outside these checks.

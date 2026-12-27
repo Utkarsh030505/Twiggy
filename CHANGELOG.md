@@ -4,6 +4,8 @@ Record user-visible changes, contract changes, safety decisions, migrations and 
 
 ## Unreleased · 27 December 2026
 
+- Return to the marketplace after saving preferences. Added private order history with dates, items, totals and order status.
+
 - Added the Twiggy marketplace, illustrated chef, dish photography, menu search, cuisine and delivery filters, saved restaurants, mobile cart and account route.
 - Connected Genie to Gemini function calling, the authenticated MCP handler and persistent LangGraph sessions. Added streamed tool activity, clarification, review, modification, approval, rejection and cancellation.
 - Applied migration 003 locally and on hosted Supabase. Added reply and version checks and provider usage limits.

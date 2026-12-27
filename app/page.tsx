@@ -5,6 +5,11 @@ import Link from "next/link";
 import { useState, useEffect, useRef, useCallback } from "react";
 import {
   ArrowUp,
+  Bike,
+  ChefHat,
+  CircleCheck,
+  CircleX,
+  MapPinned,
   ChevronDown,
   ShoppingBag,
   Sparkles,
@@ -25,6 +30,54 @@ import {
 } from "lucide-react";
 import { cities, type Profile } from "../lib/profile";
 import type { Cart } from "../lib/cart";
+
+const orderStages = {
+  PLACED: ["Order placed", ShoppingBag],
+  ACCEPTED: ["Order accepted", CircleCheck],
+  PREPARING: ["Preparing your food", ChefHat],
+  OUT_FOR_DELIVERY: ["Out for delivery", Bike],
+  DELIVERED: ["Order delivered", CircleCheck],
+  CANCELLED: ["Order cancelled", CircleX],
+} as const;
+
+type OrderSummary = {
+  order_id: string;
+  status: keyof typeof orderStages;
+  can_cancel: boolean;
+  items: Cart["items"];
+  total: number;
+};
+
+function RecentOrder({ order, busy, send }: {
+  order?: OrderSummary;
+  busy: boolean;
+  send: (text: string) => void;
+}) {
+  const [title, Icon] = order ? orderStages[order.status] : ["Last order", ShoppingBag];
+  const finished = order?.status === "CANCELLED" || order?.status === "DELIVERED";
+  const count = order?.items.reduce((n, item) => n + item.quantity, 0);
+  return (
+    <section className="recentOrder" aria-label="Last order">
+      <div className="orderSummary" role="status">
+        <span className="orderIcon"><Icon size={23} aria-hidden="true" /></span>
+        <div>
+          <h3>{title}</h3>
+          {order && <p>{count} {count === 1 ? "item" : "items"} · ₹{order.total}</p>}
+        </div>
+      </div>
+      {!finished && (
+        <div className="orderActions">
+          <button disabled={busy} onClick={() => send("Track")}>
+            <MapPinned size={17} aria-hidden="true" /> Track order
+          </button>
+          {order?.can_cancel && (
+            <button disabled={busy} onClick={() => send("Cancel order")}>Cancel order</button>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
 
 type Dish = Cart["items"][number];
 type Restaurant = {
@@ -109,7 +162,7 @@ export default function Market() {
     [draft, setDraft] = useState(""),
     [busy, setBusy] = useState(false),
     [issue, setIssue] = useState(""),
-    [status, setStatus] = useState("");
+    [order, setOrder] = useState<OrderSummary>();
   const sheet = useRef<HTMLDialogElement>(null),
     scroll = useRef<HTMLDivElement>(null),
     feed = useRef<HTMLDivElement>(null);
@@ -164,7 +217,7 @@ export default function Market() {
             const e = JSON.parse(line);
             if (e.error) throw Error(e.error);
             if (e.cart) setCart(e.cart);
-            if (e.order) setStatus(e.order.status);
+            if (e.order) setOrder(e.order);
             if (e.tool && job) setTools((prev) => [...prev, e.tool]);
             if (e.delta) {
               setDraft((prev) => prev + e.delta);
@@ -742,27 +795,11 @@ export default function Market() {
                 <small className="trace">{tools.map(word).join(" → ")}</small>
               )}
               {chat.lastOrder && (
-                <div className="row">
-                  <p role="status">
-                    {status ? "Order · " + word(status) : "Last order"}
-                  </p>
-                  <button
-                    className="link"
-                    disabled={busy}
-                    onClick={() => send("Track")}
-                  >
-                    Track
-                  </button>
-                  {!["CANCELLED", "DELIVERED"].includes(status) && (
-                    <button
-                      className="link"
-                      disabled={busy}
-                      onClick={() => send("Cancel order")}
-                    >
-                      Cancel order
-                    </button>
-                  )}
-                </div>
+                <RecentOrder
+                  order={order?.order_id === chat.lastOrder ? order : undefined}
+                  busy={busy}
+                  send={send}
+                />
               )}
               {cart && count > 0 ? (
                 <section className="basket">
@@ -808,7 +845,13 @@ export default function Market() {
                   )}
                 </section>
               ) : (
-                panel === "cart" && <p>Your cart is empty.</p>
+                panel === "cart" && (
+                  <div className="emptyCart">
+                    <span aria-hidden="true"><ShoppingBag size={32} strokeWidth={1.7} /></span>
+                    <h3>Your cart is empty</h3>
+                    <p>Browse restaurants or ask Genie for ideas.</p>
+                  </div>
+                )
               )}
               {decision && panel === "chat" && (
                 <>
@@ -854,7 +897,7 @@ export default function Market() {
                     decision || !count ? open() : send("Checkout")
                   }
                 >
-                  {decision || !count ? "Open Genie" : "Review order"}
+                  {decision || !count ? <><Sparkles size={18} aria-hidden="true" /> Open Genie</> : "Review order"}
                 </button>
               )}
               {panel === "chat" && (
