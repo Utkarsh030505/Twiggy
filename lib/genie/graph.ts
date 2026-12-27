@@ -66,6 +66,20 @@ function summary(p: z.infer<typeof previewOutput>): Decision {
     question: `${p.items.map((i) => i.quantity + " × " + i.name).join(", ")} from ${p.restaurant_name} · ₹${p.total} · ${p.eta_minutes} min. ${amount ? "This exceeds ₹2,000. Acknowledge the amount before final review?" : "Place this order?"}`,
   };
 }
+// Never satisfy one dish request by combining unrelated fields on a menu row.
+export function matchesQuery(
+  query: string | undefined,
+  dish: string,
+  restaurant: string,
+  cuisine: string,
+) {
+  if (!query) return true;
+  const words = query.toLowerCase().split(/\s+/);
+  return [dish, restaurant, cuisine].some((field) =>
+    words.every((word) => field.toLowerCase().includes(word)),
+  );
+}
+
 export function workflow(owner: string, call: Call, send: EventSink) {
   const graph = new StateGraph(State)
     .addNode(
@@ -239,12 +253,8 @@ export function workflow(owner: string, call: Call, send: EventSink) {
           const options = found.restaurants
             .flatMap((r) => r.dishes.map((d) => ({ ...d, r })))
             .filter((d) => {
-              const label = [d.name, d.r.name, d.r.cuisine]
-                .join(" ")
-                .toLowerCase();
               return (
-                (!query ||
-                  query.split(/\s+/).every((word) => label.includes(word))) &&
+                matchesQuery(query, d.name, d.r.name, d.r.cuisine) &&
                 (p.action !== "swap" || d.id !== selected?.id) &&
                 (!cart.items.length ||
                   p.action === "find" ||

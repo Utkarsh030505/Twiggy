@@ -16,6 +16,8 @@
     "db:seed": "tsx scripts/seed.ts",
     "check:db": "tsx scripts/check-db.ts",
     "eval": "tsx scripts/evaluate.ts",
+    "eval:local": "tsx scripts/local-eval.ts",
+    "check:reliability": "tsx scripts/check-reliability.ts",
     "check:commerce": "tsx scripts/check-commerce.ts",
     "check:gemini": "tsx scripts/check-gemini.ts",
     "check:checkpoint": "tsx scripts/check-checkpoint.ts",

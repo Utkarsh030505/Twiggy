@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { explicit } from "../lib/genie/intent";
-import { approval } from "../lib/genie/graph";
+import { approval, matchesQuery } from "../lib/genie/graph";
 it.each([
   "yes, but make it two",
   "is that a yes?",
@@ -28,4 +28,23 @@ it("binds a named approval to its stage", () => {
   expect(approval("place order", "cancel")).toBe(false);
   expect(approval("yes", "question")).toBe(false);
   expect(approval("confirm amount", "amount")).toBe(true);
+});
+
+it("does not combine a chicken roll with a biryani restaurant name", () => {
+  expect(
+    matchesQuery(
+      "chicken biryani",
+      "Chicken Kathi Roll",
+      "Biryani Express",
+      "Street Food",
+    ),
+  ).toBe(false);
+  expect(
+    matchesQuery(
+      "chicken biryani",
+      "Hyderabadi Chicken Biryani",
+      "Kitchen",
+      "Biryani",
+    ),
+  ).toBe(true);
 });

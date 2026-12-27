@@ -49,3 +49,35 @@ test("a large order needs two independent replies and stale decisions fail", asy
   expect(placed.log.filter((e) => e.order)).toHaveLength(1);
   expect(placed.log.find((e) => e.order).order.total).toBe(2100);
 });
+
+test("unavailable chicken biryani cannot match a restaurant name plus another dish", async ({
+  request,
+}) => {
+  const profile = { city: "Delhi", diet: "nonveg", budget: 500, allergens: [] };
+  const r = await request.post("/api/eval/token", { data: profile });
+  const headers = { authorization: "Bearer " + (await r.json()).token };
+  const initial = await request.get("/api/genie", { headers });
+  const events = (body: string) =>
+    body
+      .trim()
+      .split("\n")
+      .map((s) => JSON.parse(s));
+  const { conversation, version, interrupt } = events(
+    await initial.text(),
+  ).find((e) => e.state).state;
+  const reply = await request.post("/api/genie", {
+    headers,
+    data: {
+      conversation,
+      version,
+      interrupt,
+      reply: crypto.randomUUID(),
+      text: "chicken biryani for two",
+    },
+  });
+  const log = events(await reply.text());
+  expect(log.some((e) => e.tool === "add_to_cart")).toBe(false);
+  expect(log.find((e) => e.state).state.messages.at(-1).text).toContain(
+    "couldn’t find a matching dish",
+  );
+});
