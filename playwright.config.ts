@@ -17,6 +17,6 @@ export default defineConfig({
   webServer: {
     command: "npm run start -- --hostname 127.0.0.1 --port 3586",
     url: baseURL, timeout: 120000,
-    env: { GEMINI_API_KEY: "", MIGRATION_DATABASE_URL: "" },
+    env: { TWIGGY_FIXTURES:"1", GEMINI_API_KEY: "", MIGRATION_DATABASE_URL: "" },
   },
 });

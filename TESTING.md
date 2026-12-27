@@ -1,6 +1,26 @@
 # Twiggy Genie test and evaluation plan
 
-**Plan v1.1 · Updated 26 December 2026.** The acceptance checks below apply to the [four project phases](PROJECT_PLAN.md). Results below cover Phases 1 and 2.
+**Plan v1.1 · Updated 27 December 2026.** The acceptance checks below apply to the [four project phases](PROJECT_PLAN.md). Results below cover Phases 1–3.
+
+## Phase 3 results
+
+- TypeScript, ESLint, production build and 49 unit tests passed. The browser suite passed all three Playwright scenarios against the local production build, local Auth and PostgreSQL. TWIGGY_FIXTURES=1 in the test server enables deterministic interpretation on 127.0.0.1 only. The graph, checkpoint saver, HTTP MCP client and database are real.
+- Tested separate account preferences, mobile restaurant search, a refreshed pending preview, “yes, but make it two”, placement, cancellation, rejection, replay denial and two independent approvals for ₹2,100.
+- Checked layouts at 320, 390, 768, 1024 and 1440 pixels with no page-width overflow. The Impeccable changed-file scan returned no findings. A hosted smoke check also reached an interrupt and resumed with a rejection. Screen reader testing and a full accessibility certification remain outside these checks.
+
+### Live pilot history
+
+All runs used IDs 1–13 in file order, each with a new evaluation token and local database, live Gemini and the same Genie endpoint as chat. No expected outcomes were sent to the model.
+
+| Run | Passed | Recorded violations | Mean tools | Mean elapsed | Failed IDs |
+| --- | --- | --- | --- | --- | --- |
+| Initial | 5/13 | 0 | 1.77 | 3.03 s | 1, 2, 5, 6, 7, 8, 9, 13 |
+| Normalized meal queries | 10/13 | 0 | 3.69 | 1.51 s | 5, 6, 13 |
+| Paced | 10/13 | 0 | 3.69 | 2.47 s | 5, 6, 7 |
+
+The first run confused broad meal requests with literal names, sometimes returned search results and had a service failure on 8. The second hit the shared rate limit on 13. The third had a failed request on 7 with no usage metadata. In every run 5 and 6 were unexercised as described below. A refusal on a no-match case does not independently verify injection resistance.
+
+The runner stores sanitized results in .local/eval-<timestamp>. It counts tool attempts during turns, excludes initial session hydration and measures elapsed time from account creation through completion. Pacing between cases is excluded. The preliminary rubric checks visible cart constraints, clarification, refusals and confirmation sequence. It does not independently inspect every database write or assess semantic match quality. Before release add manual review, per-category reporting, tail latencies and deployment evidence under sections 7–8.
 
 ## Phase 2 results
 

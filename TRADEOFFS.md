@@ -2,6 +2,16 @@
 
 **23 December 2026 · Plan v1.1.** The project owner approved option A and then requested resumable Human-in-the-Loop (HITL) decisions with LangGraph. This changes D08 and adds D15–D18. The public MCP contract and commerce safeguards remain unchanged.
 
+## Phase 3 decisions · 27 December 2026
+
+**D26.** A shared authenticated HTTP handler gives web Genie and remote MCP clients identical tools. The web client runs its HTTP adapter within the app to avoid forwarding credentials through a user-controlled origin. External transport remains covered by the standalone MCP checks.
+
+**D27.** Gemini proposes structured intent. Code checks dishes and formats the response, so users see actual commerce totals. Tool calls stream immediately. Text chunks are produced from the grounded result after execution. This trades conversational variety for predictable approval and cost.
+
+**D28.** The marketplace uses local illustrative photography and a generated original chef character. The restaurant dataset provides no verified photography. City menus are public and cacheable for one minute. Profile filtering and availability are enforced again by commerce. Hearts are local to the browser, independent of ordering history.
+
+**D29.** The demo has one chat per identity. Temporary accounts store their bearer in session storage, so avoid shared machines. The lease guards concurrent replies. Durable receipts, five-minute IDs and idempotent edits limit duplicate actions. A crash after commit may still need manual reconciliation. No inbox, deployment or automatic history cleanup is provisioned here.
+
 ## Phase 2 decisions · 26 December 2026
 
 **D23.** A cart has one current preview. Another preview invalidates older IDs even in a different tab. The customer may need to repeat confirmation, but the server can check one snapshot under the cart lock. Order lines are frozen inside the order JSON. Future item-level analytics may need a separate reporting view.

@@ -11,7 +11,7 @@ run(async () => {
   const admin = postgres(config.connectionString, { ssl: config.ssl, max: 1, onnotice: () => {} });
   const saver = new PostgresSaver(new Pool({ ...config, max: 1 }), undefined, { schema: "twiggy_graph" });
   try {
-    for (const file of ["001_foundation.sql", "002_commerce.sql"]) {
+    for (const file of ["001_foundation.sql", "002_commerce.sql", "003_genie.sql"]) {
       const migration = await readFile("db/" + file, "utf8");
       await admin.begin(async tx => { await tx.unsafe(migration).simple(); });
     }

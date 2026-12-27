@@ -2,9 +2,9 @@
 
 **Project plan v1.1 · 23 December 2026 · Submission due 27 December 2026**
 
-**Status · 26 December 2026.** Phases 1 and 2 are implemented. The owner authorized hosted Supabase setup while keeping the web app local. The private catalogue, restricted login, TLS connections and checkpoint recovery are verified. One Gemini tool-call check passed. No push, public deployment or scored evaluation has taken place. The local production build passed the eight-tool flow against hosted Supabase. Genie integration is next.
+**Status · 27 December 2026.** Phases 1–3 are implemented. The owner authorized hosted Supabase setup while keeping the web app local. The private catalogue, restricted login, TLS connections and checkpoint recovery are verified. The marketplace and Genie are connected. See [Phase 3 testing](TESTING.md#phase-3-results) for the pilot. Phase 4, public deployment and the release evaluation are pending. No GitHub push has taken place.
 
-All times are in India Standard Time. The original 20:00 release target on 26 December has passed. The exact organizer cutoff on 27 December remains unknown. The original estimates leave 17 hours for Phases 3–4, which is a deadline risk. Prioritize mandatory work, retain the 25-case evaluation floor and defer optional polish.
+All times are in India Standard Time. The original 20:00 release target on 26 December has passed. The exact organizer cutoff on 27 December remains unknown. The original estimates leave 7 hours for Phase 4, which is a deadline risk. Prioritize mandatory work, retain the 25-case evaluation floor and defer optional polish.
 
 ## What success looks like
 
@@ -96,7 +96,7 @@ The original estimate was **32 focused hours** for one developer. The dates belo
 
 ## Phases 2–4 · Ordering, Genie and release
 
-**Phase 2 completed 26 December.** All eight tools passed in Inspector, including placement, tracking and cancellation. [Verification results](TESTING.md#phase-2-results) cover stale and concurrent requests, safety, consent and retries. The remaining original effort estimate is 17 hours. Phase 3 has not begun.
+**Phase 2 completed 26 December.** All eight tools passed in Inspector, including placement, tracking and cancellation. [Verification results](TESTING.md#phase-2-results) cover stale and concurrent requests, safety, consent and retries. **Phase 3 implemented 27 December.** The web app connects Gemini, the checkpointed graph, the eight MCP tools, streamed events and interactive approvals. Three Playwright tests passed. The runner exercised all 13 distinct requests with live Gemini. Before release, assess failed calls, eligibility, quota, real login and hosted latency, then run the planned release suite.
 
 | Phase | Effort | Work and exit condition |
 | --- | ---: | --- |

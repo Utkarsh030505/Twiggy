@@ -1,12 +1,19 @@
 # Twiggy Genie
 
-**Phase 2 · Local web app with hosted Supabase · Submission deadline 27 December 2026**
+**Phase 3 · Local web app with hosted Supabase · Submission deadline 27 December 2026**
 
-Twiggy Genie will let customers in six Indian cities search menus, edit a cart, approve an order and track simulated delivery through the web chat or an MCP client.
+Twiggy Genie lets customers in six Indian cities search menus, edit a cart, approve an order and track simulated delivery through the web chat or an MCP client.
 
-**Current status, 26 December.** All eight MCP tools support simulated ordering across 120 restaurants and 3,000 dishes in six cities. The web interface currently manages accounts and profiles. Genie chat, scored evaluations and public deployment remain pending. Full signup and login passed against local Auth. Hosted signup requires email verification and remains to be tested with an inbox.
+**Current status, 27 December.** All eight MCP tools support simulated ordering across 120 restaurants and 3,000 dishes in six cities. The web app includes browsing, profiles, streaming Genie chat, a cart and resumable approval. The 25+ case release evaluation and public deployment remain pending. Full signup and login passed against local Auth. Hosted signup requires email verification and remains to be tested with an inbox.
 
 The stack uses Next.js 16 and TypeScript on Node.js 24 LTS, LangGraph, Supabase Postgres and Auth, the official MCP TypeScript SDK v2 and Google's Gen AI SDK with `gemini-3.5-flash-lite`. The hosting plan uses Vercel Hobby and Supabase Free.
+
+## Try the marketplace
+
+1. Browse without an account. Select a city, search for a dish or restaurant, filter by cuisine and open a menu. Hearts are local to this browser. Prices and estimates on cards are the minimum matching price and fastest matching time, which can describe different dishes. The generated photography illustrates cuisines.
+2. Select a Genie suggestion. Sign in at [Account](http://127.0.0.1:3585/account) or choose **Try a demo** for a temporary vegetarian account with ₹500 and no exclusions. Only use fictional details. The demo token stays in session storage and expires after an hour.
+3. Ask “Order something spicy under ₹300 in 30 minutes, no peanuts”. Check the trace, quantity, total, destination and estimated arrival. Type a change or use the cart controls. Submit only after reviewing the current preview. Use **Stop** to decline. Reopen **Continue chat** after reload to finish a decision.
+4. Use **Track** or ask to cancel after placing an order. The simulator advances independently. Tracking updates on request.
 
 ## Open the prepared Windows workspace
 
@@ -22,7 +29,7 @@ Keep `.env` and the machine-specific `.local/` directory private. Both are exclu
 2. Copy `.env.example` to `.env` if absent. Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` from the same project. From [Supabase Connect](https://supabase.com/docs/guides/database/connecting-to-postgres), set `MIGRATION_DATABASE_URL` to the owner connection on port 5432. Use direct access where IPv6 works or the session pooler for IPv4. Percent-encode passwords in connection strings.
 3. Run `npm run db:migrate`. This creates the private `twiggy` and `twiggy_graph` schemas, policies, the `twiggy_runtime` group and LangGraph tables. For a new project create a [Postgres login](https://supabase.com/docs/guides/database/postgres/roles) named `twiggy_server` with a unique generated password and default unprivileged settings. As owner, run `GRANT twiggy_runtime TO twiggy_server;` once. Do not grant ownership, superuser, role creation, database creation or RLS bypass.
 4. Set `DATABASE_URL` to the transaction pooler on port 6543 with username `twiggy_server.<project-ref>` and that login's password. Keep the host and database from the dashboard. Run `npm run db:seed` twice, then `npm run check:db`. Expect 120 restaurants, 3,000 dishes, 430 spice-zero items and successful permission checks.
-5. Run `npm run dev` and open [localhost](http://localhost:3000). The commerce tools work without a Gemini key. For a production build use `npm run build` and `npm start`.
+5. Run `npm run dev` and open [localhost](http://localhost:3000). Use GEMINI_API_KEY in the root .env for natural language. The commerce tools work without a Gemini key. For a production build use `npm run build` and `npm start`.
 
 The SQL drivers enforce certificate and hostname verification for hosted connections using the bundled public [Supabase root CA](db/supabase-root-2021.crt). Supply plain connection URLs without additional options. See [SSL configuration](ARCHITECTURE.md#database-connections). Keep `MIGRATION_DATABASE_URL` out of the deployed app. Set only the restricted database URL, Supabase URL and publishable key, and server-side Gemini settings when needed.
 
@@ -100,6 +107,10 @@ The automated MCP check creates synthetic accounts and places and cancels a simu
 
 The official MCP client 2.6.0 and MCP Inspector 2.21.0 passed against the local server backed by hosted PostgreSQL 17.12. One synthetic Gemini request returned the expected function call. [Testing](TESTING.md) separates local, hosted and pending release checks.
 
-**Evaluation results are pending.** Run at least 25 of the 40 supplied cases end to end. Publish the release commit and date, model, case IDs, task success, constraint violations, average tool calls, latency, token usage, billed cost where known, estimated equivalent cost and individual failures. [Testing and scoring rules](TESTING.md) define how to handle missing menu items and incomplete runs.
+**Phase 3 development pilot, 27 December.** The paced run on local Postgres with live Gemini 3.5 Flash-Lite passed 10 of 13 distinct sample requests. The script recorded zero constraint violations, 3.69 tool calls and 2.47 seconds per case on average. IDs 5 and 6 could not exercise their required assertions. ID 7 returned a service failure with unknown usage. Reported usage was 3,735 input and 305 output tokens, approximately $0.001883 at the documented rates. Actual billing is unknown. See [testing](TESTING.md) for earlier runs and limitations.
+
+Run `npm run eval -- http://127.0.0.1:3585 13` for a paid-or-quota-consuming pilot. Choose 25 or 40 for the release run. Use a demo database. The runner creates accounts and can place simulated orders.
+
+**Release evaluation results are pending.** Run at least 25 of the 40 supplied cases end to end. Publish the release commit and date, model, case IDs, task success, constraint violations, average tool calls, latency, token usage, billed cost where known, estimated equivalent cost and individual failures. [Testing and scoring rules](TESTING.md) define how to handle missing menu items and incomplete runs.
 
 This is a simulated ordering demo. Use fictional addresses and test profiles. Catalogue allergen labels describe the supplied data only. Do not submit personal information, real delivery details, passwords or API keys in chat.

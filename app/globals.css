@@ -1,72 +1,305 @@
 @import "tailwindcss" source(none);
 @source "./page.tsx";
-:root {
-  --ink: #281835; --purple: #5927bf; --paper: #fffefa;
-  --sun: #ffdf62; --muted: #675e6e; --edge: #d6cfda;
+@source "./account/page.tsx";
+.accountScreen {
+  --ink: #291f19;
+  --purple: #bd3e11;
+  --paper: #fffefa;
+  --sun: #ffead4;
+  --muted: #675e6e;
+  --edge: #d6cfda;
+  & {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "DM Sans Variable", sans-serif;
+  }
+  h1,
+  h2,
+  .brand {
+    font-family: "Bricolage Grotesque Variable", sans-serif;
+    font-weight: 800;
+    letter-spacing: -0.018em;
+  }
+  main {
+    display: grid;
+    grid-template-columns: 48% 1fr;
+    min-height: 100svh;
+  }
+  .poster {
+    position: relative;
+    background: var(--sun);
+    display: flex;
+    flex-direction: column;
+    padding: clamp(26px, 3.5vw, 64px) 7%;
+  }
+  .brand {
+    display: flex;
+    gap: 9px;
+    font-size: 30px;
+    line-height: 1;
+    align-items: center;
+  }
+  .brand svg {
+    color: var(--purple);
+  }
+  .art {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    justify-content: center;
+    width: 100%;
+    padding-top: 28px;
+    align-items: center;
+  }
+  .art h2 {
+    font-size: clamp(64px, min(7vw, 11vh), 126px);
+    line-height: 0.9;
+    text-align: center;
+    transform: rotate(-4deg);
+  }
+  .art img {
+    width: 100%;
+    max-height: 51vh;
+    object-fit: contain;
+    margin-top: 1.2vh;
+  }
+  .workspace {
+    display: grid;
+    align-items: center;
+    justify-items: center;
+    padding: 52px 8%;
+  }
+  .panel {
+    width: 100%;
+    max-width: 418px;
+  }
+  .signed .panel {
+    max-width: 500px;
+  }
+  h1 {
+    font-size: clamp(34px, 3.3vw, 47px);
+    line-height: 1.1;
+  }
+  p {
+    line-height: 1.55;
+  }
+  .intro {
+    color: var(--muted);
+    margin: 12px 0 34px;
+    font-size: 17px;
+  }
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+  label,
+  legend {
+    display: block;
+    font-size: 15px;
+    font-weight: 650;
+  }
+  .field {
+    display: block;
+    position: relative;
+  }
+  input:not(.sr-only),
+  select {
+    display: block;
+    margin-top: 8px;
+    height: 54px;
+    width: 100%;
+    min-width: 0;
+    background: white;
+    border: 1px solid var(--edge);
+    border-radius: 13px;
+    color: var(--ink);
+    font-size: 16px;
+    font-weight: 450;
+    padding: 0 15px;
+  }
+  select {
+    appearance: none;
+    padding-right: 32px;
+  }
+  .field input:not(.sr-only) {
+    padding-left: 46px;
+  }
+  .field input[name="password"] {
+    padding-right: 50px;
+  }
+  input::placeholder {
+    color: #81778b;
+  }
+  .leading,
+  .trailing {
+    position: absolute;
+    color: var(--muted);
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  .leading {
+    left: 16px;
+  }
+  .trailing {
+    right: 16px;
+    pointer-events: none;
+  }
+  button {
+    cursor: pointer;
+    font-weight: 700;
+  }
+  button:disabled {
+    cursor: wait;
+    opacity: 0.72;
+  }
+  button.trailing {
+    pointer-events: auto;
+    padding: 12px;
+    right: 4px;
+  }
+  .primary {
+    background: var(--purple);
+    border-radius: 14px;
+    min-height: 55px;
+    color: white;
+    font-size: 17px;
+    margin-top: 6px;
+    transition: background 0.15s;
+  }
+  .primary:hover {
+    background: #9d3010;
+  }
+  .change {
+    text-align: center;
+    margin-top: 26px;
+    color: var(--muted);
+  }
+  .link {
+    color: var(--purple);
+    display: inline-flex;
+    gap: 7px;
+    align-items: center;
+  }
+  .link:hover {
+    text-decoration: underline;
+  }
+  .notice,
+  .error {
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .error {
+    color: #a42430;
+  }
+  .notice {
+    color: #147344;
+  }
+  .account {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 28px;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .account span {
+    overflow-wrap: anywhere;
+  }
+  .account button {
+    white-space: nowrap;
+  }
+  .pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 9px;
+  }
+  .choices label {
+    border: 1px solid var(--edge);
+    border-radius: 24px;
+    background: white;
+    font-size: 14px;
+    font-weight: 550;
+    padding: 9px 15px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .choices label:has(:checked) {
+    background: #fff3eb;
+    color: #9d3010;
+    border-color: var(--purple);
+  }
+  .choices label:hover {
+    border-color: var(--purple);
+  }
+  .choices label:not(:has(:checked)) svg {
+    display: none;
+  }
+  :focus-visible,
+  .choices label:has(:focus-visible) {
+    outline: 3px solid #ca451b;
+    outline-offset: 3px;
+  }
+  @media (max-width: 800px) {
+    main {
+      display: block;
+    }
+    .poster {
+      padding: 22px 6%;
+    }
+    .brand {
+      font-size: 24px;
+    }
+    .brand svg {
+      width: 31px;
+    }
+    .art {
+      flex-direction: row;
+      gap: 5px;
+      padding-top: 10px;
+      max-width: 500px;
+      align-self: center;
+    }
+    .art img {
+      width: 50%;
+      max-height: 178px;
+      margin: 0;
+    }
+    .art h2 {
+      font-size: clamp(28px, 8.7vw, 52px);
+      flex: 1;
+      white-space: nowrap;
+    }
+    .workspace {
+      padding: 36px 6%;
+    }
+    .signed .art {
+      display: none;
+    }
+    .intro {
+      margin: 10px 0 24px;
+      font-size: 16px;
+    }
+    .pair {
+      grid-template-columns: 1fr;
+    }
+    .choices label {
+      padding: 9px 13px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .primary {
+      transition: none;
+    }
+  }
 }
-body { margin: 0; background: var(--paper); color: var(--ink); font-family: "DM Sans Variable", sans-serif; }
-h1, h2, .brand { font-family: "Bricolage Grotesque Variable", sans-serif; font-weight: 800; letter-spacing: -.018em; }
-main { display:grid; grid-template-columns: 48% 1fr; min-height:100svh; }
-.poster { position:relative; background: var(--sun); display:flex; flex-direction:column; padding:clamp(26px,3.5vw,64px) 7%; }
-.brand { display:flex; gap:9px; font-size:30px; line-height:1; align-items:center; }
-.brand svg {color:var(--purple);}
-.art { display:flex; flex-direction:column; flex:1; justify-content:center; width:100%; padding-top:28px; align-items:center; }
-.art h2 { font-size:clamp(64px,min(7vw,11vh),126px); line-height:.9; text-align:center; transform:rotate(-4deg); }
-.art img { width:100%; max-height:51vh; object-fit:contain; margin-top:1.2vh; }
-.workspace { display:grid; align-items:center; justify-items:center; padding:52px 8%; }
-.panel { width:100%; max-width:418px; }
-.signed .panel {max-width:500px;}
-h1 { font-size:clamp(34px,3.3vw,47px); line-height:1.1; }
-p { line-height:1.55; }
-.intro { color:var(--muted); margin:12px 0 34px; font-size:17px; }
-form { display:flex; flex-direction:column; gap:22px; }
-label,legend { display:block; font-size:15px; font-weight:650; }
-.field {display:block; position:relative;}
-input:not(.sr-only),select {
-  display:block; margin-top:8px; height:54px; width:100%; min-width:0;
-  background:white; border:1px solid var(--edge); border-radius:13px; color:var(--ink);
-  font-size:16px; font-weight:450; padding:0 15px;
-}
-select {appearance:none; padding-right:32px;}
-.field input:not(.sr-only) {padding-left:46px;}
-.field input[name=password] {padding-right:50px;}
-input::placeholder {color:#81778b;}
-.leading,.trailing {position:absolute; color:var(--muted); top:50%; transform:translateY(-50%);}
-.leading {left:16px;}
-.trailing {right:16px; pointer-events:none;}
-button {cursor:pointer; font-weight:700;}
-button:disabled {cursor:wait; opacity:.72;}
-button.trailing {pointer-events:auto; padding:12px; right:4px;}
-.primary { background:var(--purple); border-radius:14px; min-height:55px; color:white; font-size:17px; margin-top:6px; transition:background .15s; }
-.primary:hover {background:#421997;}
-.change {text-align:center; margin-top:26px; color:var(--muted);}
-.link {color:var(--purple); display:inline-flex; gap:7px; align-items:center;}
-.link:hover {text-decoration:underline;}
-.notice,.error {font-size:15px; font-weight:600;}
-.error {color:#a42430;}
-.notice {color:#147344;}
-.account {display:flex; gap:1rem; margin-bottom:28px; align-items:center; justify-content:space-between; font-size:14px; color:var(--muted);}
-.account span {overflow-wrap:anywhere;}
-.account button {white-space:nowrap;}
-.pair {display:grid; grid-template-columns:1fr 1fr; gap:14px;}
-.choices {display:flex; flex-wrap:wrap; gap:8px; margin-top:9px;}
-.choices label {border:1px solid var(--edge); border-radius:24px; background:white; font-size:14px; font-weight:550; padding:9px 15px; cursor:pointer; display:flex; align-items:center; gap:4px;}
-.choices label:has(:checked) {background:#eee6ff; color:#481aa6; border-color:var(--purple);}
-.choices label:hover { border-color:var(--purple); }
-.choices label:not(:has(:checked)) svg {display:none;}
-:focus-visible,.choices label:has(:focus-visible) {outline:3px solid #9068ea; outline-offset:3px;}
-@media(max-width:800px) {
-  main {display:block;}
-  .poster { padding:22px 6%; }
-  .brand {font-size:24px;}
-  .brand svg {width:31px;}
-  .art { flex-direction:row; gap:5px; padding-top:10px; max-width:500px; align-self:center; }
-  .art img {width:50%; max-height:178px; margin:0;}
-  .art h2 {font-size:clamp(28px,8.7vw,52px); flex:1; white-space:nowrap;}
-  .workspace {padding:36px 6%;}
-  .signed .art {display:none;}
-  .intro {margin:10px 0 24px; font-size:16px;}
-  .pair {grid-template-columns:1fr;}
-  .choices label {padding:9px 13px;}
-}
-@media(prefers-reduced-motion:reduce) { .primary {transition:none;} }
