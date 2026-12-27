@@ -1,0 +1,1245 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-27T12:34:43Z",
+  "title": "Design System: Twiggy Genie",
+  "extensions": {
+    "colorMeta": {
+      "white": {
+        "displayName": "White",
+        "role": "neutral",
+        "canonical": "white",
+        "tonalRamp": [
+          "oklch(15% 0.0000 0.00)",
+          "oklch(26% 0.0000 0.00)",
+          "oklch(38% 0.0000 0.00)",
+          "oklch(50% 0.0000 0.00)",
+          "oklch(62% 0.0000 0.00)",
+          "oklch(74% 0.0000 0.00)",
+          "oklch(86% 0.0000 0.00)",
+          "oklch(95% 0.0000 0.00)"
+        ]
+      },
+      "espresso": {
+        "displayName": "Espresso",
+        "role": "neutral",
+        "canonical": "#241f1b",
+        "tonalRamp": [
+          "oklch(15% 0.0027 60.95)",
+          "oklch(26% 0.0054 60.95)",
+          "oklch(38% 0.0080 60.95)",
+          "oklch(50% 0.0107 60.95)",
+          "oklch(62% 0.0099 60.95)",
+          "oklch(74% 0.0075 60.95)",
+          "oklch(86% 0.0041 60.95)",
+          "oklch(95% 0.0015 60.95)"
+        ]
+      },
+      "burnt-orange": {
+        "displayName": "Burnt Orange",
+        "role": "primary",
+        "canonical": "#c13b0b",
+        "tonalRamp": [
+          "oklch(15% 0.0445 36.73)",
+          "oklch(26% 0.0890 36.73)",
+          "oklch(38% 0.1334 36.73)",
+          "oklch(50% 0.1779 36.73)",
+          "oklch(62% 0.1637 36.73)",
+          "oklch(74% 0.1245 36.73)",
+          "oklch(86% 0.0676 36.73)",
+          "oklch(95% 0.0249 36.73)"
+        ]
+      },
+      "peach": {
+        "displayName": "Peach",
+        "role": "secondary",
+        "canonical": "#ffebd6",
+        "tonalRamp": [
+          "oklch(15% 0.0088 68.75)",
+          "oklch(26% 0.0177 68.75)",
+          "oklch(38% 0.0265 68.75)",
+          "oklch(50% 0.0353 68.75)",
+          "oklch(62% 0.0325 68.75)",
+          "oklch(74% 0.0247 68.75)",
+          "oklch(86% 0.0134 68.75)",
+          "oklch(95% 0.0049 68.75)"
+        ]
+      },
+      "muted": {
+        "displayName": "Muted",
+        "role": "neutral",
+        "canonical": "#685f58",
+        "tonalRamp": [
+          "oklch(15% 0.0040 60.31)",
+          "oklch(26% 0.0080 60.31)",
+          "oklch(38% 0.0120 60.31)",
+          "oklch(50% 0.0160 60.31)",
+          "oklch(62% 0.0147 60.31)",
+          "oklch(74% 0.0112 60.31)",
+          "oklch(86% 0.0061 60.31)",
+          "oklch(95% 0.0022 60.31)"
+        ]
+      },
+      "edge": {
+        "displayName": "Edge",
+        "role": "neutral",
+        "canonical": "#e6dfd9",
+        "tonalRamp": [
+          "oklch(15% 0.0028 63.35)",
+          "oklch(26% 0.0056 63.35)",
+          "oklch(38% 0.0084 63.35)",
+          "oklch(50% 0.0112 63.35)",
+          "oklch(62% 0.0103 63.35)",
+          "oklch(74% 0.0078 63.35)",
+          "oklch(86% 0.0042 63.35)",
+          "oklch(95% 0.0016 63.35)"
+        ]
+      },
+      "focus": {
+        "displayName": "Focus",
+        "role": "neutral",
+        "canonical": "#9e330d",
+        "tonalRamp": [
+          "oklch(15% 0.0372 37.42)",
+          "oklch(26% 0.0745 37.42)",
+          "oklch(38% 0.1117 37.42)",
+          "oklch(50% 0.1489 37.42)",
+          "oklch(62% 0.1370 37.42)",
+          "oklch(74% 0.1043 37.42)",
+          "oklch(86% 0.0566 37.42)",
+          "oklch(95% 0.0209 37.42)"
+        ]
+      },
+      "selection": {
+        "displayName": "Selection",
+        "role": "neutral",
+        "canonical": "#ffdfbe",
+        "tonalRamp": [
+          "oklch(15% 0.0140 67.91)",
+          "oklch(26% 0.0280 67.91)",
+          "oklch(38% 0.0420 67.91)",
+          "oklch(50% 0.0560 67.91)",
+          "oklch(62% 0.0516 67.91)",
+          "oklch(74% 0.0392 67.91)",
+          "oklch(86% 0.0213 67.91)",
+          "oklch(95% 0.0078 67.91)"
+        ]
+      },
+      "header-edge": {
+        "displayName": "Header Edge",
+        "role": "neutral",
+        "canonical": "#eee8e4",
+        "tonalRamp": [
+          "oklch(15% 0.0021 56.31)",
+          "oklch(26% 0.0042 56.31)",
+          "oklch(38% 0.0063 56.31)",
+          "oklch(50% 0.0085 56.31)",
+          "oklch(62% 0.0078 56.31)",
+          "oklch(74% 0.0059 56.31)",
+          "oklch(86% 0.0032 56.31)",
+          "oklch(95% 0.0012 56.31)"
+        ]
+      },
+      "wordmark": {
+        "displayName": "Wordmark",
+        "role": "secondary",
+        "canonical": "#e9470d",
+        "tonalRamp": [
+          "oklch(15% 0.0517 36.45)",
+          "oklch(26% 0.1034 36.45)",
+          "oklch(38% 0.1551 36.45)",
+          "oklch(50% 0.2068 36.45)",
+          "oklch(62% 0.1903 36.45)",
+          "oklch(74% 0.1448 36.45)",
+          "oklch(86% 0.0786 36.45)",
+          "oklch(95% 0.0290 36.45)"
+        ]
+      },
+      "icon": {
+        "displayName": "Icon",
+        "role": "neutral",
+        "canonical": "#e44b13",
+        "tonalRamp": [
+          "oklch(15% 0.0496 37.32)",
+          "oklch(26% 0.0992 37.32)",
+          "oklch(38% 0.1487 37.32)",
+          "oklch(50% 0.1983 37.32)",
+          "oklch(62% 0.1824 37.32)",
+          "oklch(74% 0.1388 37.32)",
+          "oklch(86% 0.0754 37.32)",
+          "oklch(95% 0.0278 37.32)"
+        ]
+      },
+      "input": {
+        "displayName": "Input",
+        "role": "neutral",
+        "canonical": "#261e17",
+        "tonalRamp": [
+          "oklch(15% 0.0045 63.01)",
+          "oklch(26% 0.0089 63.01)",
+          "oklch(38% 0.0134 63.01)",
+          "oklch(50% 0.0179 63.01)",
+          "oklch(62% 0.0164 63.01)",
+          "oklch(74% 0.0125 63.01)",
+          "oklch(86% 0.0068 63.01)",
+          "oklch(95% 0.0025 63.01)"
+        ]
+      },
+      "placeholder": {
+        "displayName": "Placeholder",
+        "role": "neutral",
+        "canonical": "#736c66",
+        "tonalRamp": [
+          "oklch(15% 0.0032 63.20)",
+          "oklch(26% 0.0064 63.20)",
+          "oklch(38% 0.0096 63.20)",
+          "oklch(50% 0.0127 63.20)",
+          "oklch(62% 0.0117 63.20)",
+          "oklch(74% 0.0089 63.20)",
+          "oklch(86% 0.0048 63.20)",
+          "oklch(95% 0.0018 63.20)"
+        ]
+      },
+      "search-icon": {
+        "displayName": "Search Icon",
+        "role": "neutral",
+        "canonical": "#71675e",
+        "tonalRamp": [
+          "oklch(15% 0.0047 64.41)",
+          "oklch(26% 0.0094 64.41)",
+          "oklch(38% 0.0141 64.41)",
+          "oklch(50% 0.0188 64.41)",
+          "oklch(62% 0.0173 64.41)",
+          "oklch(74% 0.0132 64.41)",
+          "oklch(86% 0.0071 64.41)",
+          "oklch(95% 0.0026 64.41)"
+        ]
+      },
+      "search-edge": {
+        "displayName": "Search Edge",
+        "role": "neutral",
+        "canonical": "#e6e1dd",
+        "tonalRamp": [
+          "oklch(15% 0.0019 61.45)",
+          "oklch(26% 0.0038 61.45)",
+          "oklch(38% 0.0058 61.45)",
+          "oklch(50% 0.0077 61.45)",
+          "oklch(62% 0.0071 61.45)",
+          "oklch(74% 0.0054 61.45)",
+          "oklch(86% 0.0029 61.45)",
+          "oklch(95% 0.0011 61.45)"
+        ]
+      },
+      "search": {
+        "displayName": "Search",
+        "role": "neutral",
+        "canonical": "#faf9f8",
+        "tonalRamp": [
+          "oklch(15% 0.0004 67.80)",
+          "oklch(26% 0.0009 67.80)",
+          "oklch(38% 0.0013 67.80)",
+          "oklch(50% 0.0017 67.80)",
+          "oklch(62% 0.0016 67.80)",
+          "oklch(74% 0.0012 67.80)",
+          "oklch(86% 0.0006 67.80)",
+          "oklch(95% 0.0002 67.80)"
+        ]
+      },
+      "hero-ink": {
+        "displayName": "Hero Ink",
+        "role": "neutral",
+        "canonical": "#382115",
+        "tonalRamp": [
+          "oklch(15% 0.0103 48.01)",
+          "oklch(26% 0.0207 48.01)",
+          "oklch(38% 0.0310 48.01)",
+          "oklch(50% 0.0413 48.01)",
+          "oklch(62% 0.0380 48.01)",
+          "oklch(74% 0.0289 48.01)",
+          "oklch(86% 0.0157 48.01)",
+          "oklch(95% 0.0058 48.01)"
+        ]
+      },
+      "send": {
+        "displayName": "Send",
+        "role": "secondary",
+        "canonical": "#e7440a",
+        "tonalRamp": [
+          "oklch(15% 0.0519 36.11)",
+          "oklch(26% 0.1037 36.11)",
+          "oklch(38% 0.1556 36.11)",
+          "oklch(50% 0.2074 36.11)",
+          "oklch(62% 0.1908 36.11)",
+          "oklch(74% 0.1452 36.11)",
+          "oklch(86% 0.0788 36.11)",
+          "oklch(95% 0.0290 36.11)"
+        ]
+      },
+      "hover": {
+        "displayName": "Hover",
+        "role": "neutral",
+        "canonical": "#ab3106",
+        "tonalRamp": [
+          "oklch(15% 0.0412 36.33)",
+          "oklch(26% 0.0824 36.33)",
+          "oklch(38% 0.1235 36.33)",
+          "oklch(50% 0.1647 36.33)",
+          "oklch(62% 0.1515 36.33)",
+          "oklch(74% 0.1153 36.33)",
+          "oklch(86% 0.0626 36.33)",
+          "oklch(95% 0.0231 36.33)"
+        ]
+      },
+      "suggestion": {
+        "displayName": "Suggestion",
+        "role": "neutral",
+        "canonical": "#fff9f04f",
+        "tonalRamp": [
+          "oklch(15% 0.0034 78.26 / 0.3098)",
+          "oklch(26% 0.0068 78.26 / 0.3098)",
+          "oklch(38% 0.0101 78.26 / 0.3098)",
+          "oklch(50% 0.0135 78.26 / 0.3098)",
+          "oklch(62% 0.0124 78.26 / 0.3098)",
+          "oklch(74% 0.0095 78.26 / 0.3098)",
+          "oklch(86% 0.0051 78.26 / 0.3098)",
+          "oklch(95% 0.0019 78.26 / 0.3098)"
+        ]
+      },
+      "suggestion-edge": {
+        "displayName": "Suggestion Edge",
+        "role": "neutral",
+        "canonical": "#e7c7a9",
+        "tonalRamp": [
+          "oklch(15% 0.0136 65.15)",
+          "oklch(26% 0.0271 65.15)",
+          "oklch(38% 0.0407 65.15)",
+          "oklch(50% 0.0542 65.15)",
+          "oklch(62% 0.0499 65.15)",
+          "oklch(74% 0.0379 65.15)",
+          "oklch(86% 0.0206 65.15)",
+          "oklch(95% 0.0076 65.15)"
+        ]
+      },
+      "suggestion-ink": {
+        "displayName": "Suggestion Ink",
+        "role": "neutral",
+        "canonical": "#573521",
+        "tonalRamp": [
+          "oklch(15% 0.0146 50.57)",
+          "oklch(26% 0.0292 50.57)",
+          "oklch(38% 0.0437 50.57)",
+          "oklch(50% 0.0583 50.57)",
+          "oklch(62% 0.0537 50.57)",
+          "oklch(74% 0.0408 50.57)",
+          "oklch(86% 0.0222 50.57)",
+          "oklch(95% 0.0082 50.57)"
+        ]
+      },
+      "resume": {
+        "displayName": "Resume",
+        "role": "neutral",
+        "canonical": "#922e09",
+        "tonalRamp": [
+          "oklch(15% 0.0353 37.61)",
+          "oklch(26% 0.0706 37.61)",
+          "oklch(38% 0.1060 37.61)",
+          "oklch(50% 0.1413 37.61)",
+          "oklch(62% 0.1300 37.61)",
+          "oklch(74% 0.0989 37.61)",
+          "oklch(86% 0.0537 37.61)",
+          "oklch(95% 0.0198 37.61)"
+        ]
+      },
+      "selected": {
+        "displayName": "Selected",
+        "role": "neutral",
+        "canonical": "#29231e",
+        "tonalRamp": [
+          "oklch(15% 0.0032 62.03)",
+          "oklch(26% 0.0064 62.03)",
+          "oklch(38% 0.0097 62.03)",
+          "oklch(50% 0.0129 62.03)",
+          "oklch(62% 0.0119 62.03)",
+          "oklch(74% 0.0090 62.03)",
+          "oklch(86% 0.0049 62.03)",
+          "oklch(95% 0.0018 62.03)"
+        ]
+      },
+      "filter": {
+        "displayName": "Filter",
+        "role": "neutral",
+        "canonical": "#fff1e5",
+        "tonalRamp": [
+          "oklch(15% 0.0055 63.21)",
+          "oklch(26% 0.0110 63.21)",
+          "oklch(38% 0.0165 63.21)",
+          "oklch(50% 0.0220 63.21)",
+          "oklch(62% 0.0202 63.21)",
+          "oklch(74% 0.0154 63.21)",
+          "oklch(86% 0.0084 63.21)",
+          "oklch(95% 0.0031 63.21)"
+        ]
+      },
+      "filter-ink": {
+        "displayName": "Filter Ink",
+        "role": "neutral",
+        "canonical": "#ab3008",
+        "tonalRamp": [
+          "oklch(15% 0.0413 35.76)",
+          "oklch(26% 0.0827 35.76)",
+          "oklch(38% 0.1240 35.76)",
+          "oklch(50% 0.1653 35.76)",
+          "oklch(62% 0.1521 35.76)",
+          "oklch(74% 0.1157 35.76)",
+          "oklch(86% 0.0628 35.76)",
+          "oklch(95% 0.0231 35.76)"
+        ]
+      },
+      "filter-edge": {
+        "displayName": "Filter Edge",
+        "role": "neutral",
+        "canonical": "#f3b592",
+        "tonalRamp": [
+          "oklch(15% 0.0216 50.58)",
+          "oklch(26% 0.0432 50.58)",
+          "oklch(38% 0.0648 50.58)",
+          "oklch(50% 0.0865 50.58)",
+          "oklch(62% 0.0795 50.58)",
+          "oklch(74% 0.0605 50.58)",
+          "oklch(86% 0.0329 50.58)",
+          "oklch(95% 0.0121 50.58)"
+        ]
+      },
+      "photo": {
+        "displayName": "Photo",
+        "role": "neutral",
+        "canonical": "#ffead5",
+        "tonalRamp": [
+          "oklch(15% 0.0090 67.37)",
+          "oklch(26% 0.0180 67.37)",
+          "oklch(38% 0.0270 67.37)",
+          "oklch(50% 0.0360 67.37)",
+          "oklch(62% 0.0332 67.37)",
+          "oklch(74% 0.0252 67.37)",
+          "oklch(86% 0.0137 67.37)",
+          "oklch(95% 0.0050 67.37)"
+        ]
+      },
+      "star": {
+        "displayName": "Star",
+        "role": "neutral",
+        "canonical": "#dc5016",
+        "tonalRamp": [
+          "oklch(15% 0.0465 39.23)",
+          "oklch(26% 0.0930 39.23)",
+          "oklch(38% 0.1395 39.23)",
+          "oklch(50% 0.1860 39.23)",
+          "oklch(62% 0.1712 39.23)",
+          "oklch(74% 0.1302 39.23)",
+          "oklch(86% 0.0707 39.23)",
+          "oklch(95% 0.0260 39.23)"
+        ]
+      },
+      "backdrop": {
+        "displayName": "Backdrop",
+        "role": "neutral",
+        "canonical": "#21170d5e",
+        "tonalRamp": [
+          "oklch(15% 0.0061 65.92 / 0.3686)",
+          "oklch(26% 0.0122 65.92 / 0.3686)",
+          "oklch(38% 0.0182 65.92 / 0.3686)",
+          "oklch(50% 0.0243 65.92 / 0.3686)",
+          "oklch(62% 0.0224 65.92 / 0.3686)",
+          "oklch(74% 0.0170 65.92 / 0.3686)",
+          "oklch(86% 0.0092 65.92 / 0.3686)",
+          "oklch(95% 0.0034 65.92 / 0.3686)"
+        ]
+      },
+      "scroll": {
+        "displayName": "Scroll",
+        "role": "neutral",
+        "canonical": "#d6c5b9",
+        "tonalRamp": [
+          "oklch(15% 0.0063 57.61)",
+          "oklch(26% 0.0127 57.61)",
+          "oklch(38% 0.0190 57.61)",
+          "oklch(50% 0.0253 57.61)",
+          "oklch(62% 0.0233 57.61)",
+          "oklch(74% 0.0177 57.61)",
+          "oklch(86% 0.0096 57.61)",
+          "oklch(95% 0.0035 57.61)"
+        ]
+      },
+      "close": {
+        "displayName": "Close",
+        "role": "neutral",
+        "canonical": "#f7f4f2",
+        "tonalRamp": [
+          "oklch(15% 0.0010 56.37)",
+          "oklch(26% 0.0021 56.37)",
+          "oklch(38% 0.0031 56.37)",
+          "oklch(50% 0.0042 56.37)",
+          "oklch(62% 0.0039 56.37)",
+          "oklch(74% 0.0029 56.37)",
+          "oklch(86% 0.0016 56.37)",
+          "oklch(95% 0.0006 56.37)"
+        ]
+      },
+      "genie": {
+        "displayName": "Genie",
+        "role": "neutral",
+        "canonical": "#f7f5f2",
+        "tonalRamp": [
+          "oklch(15% 0.0011 78.30)",
+          "oklch(26% 0.0023 78.30)",
+          "oklch(38% 0.0034 78.30)",
+          "oklch(50% 0.0045 78.30)",
+          "oklch(62% 0.0042 78.30)",
+          "oklch(74% 0.0032 78.30)",
+          "oklch(86% 0.0017 78.30)",
+          "oklch(95% 0.0006 78.30)"
+        ]
+      },
+      "customer": {
+        "displayName": "Customer",
+        "role": "neutral",
+        "canonical": "#ffebda",
+        "tonalRamp": [
+          "oklch(15% 0.0079 62.83)",
+          "oklch(26% 0.0157 62.83)",
+          "oklch(38% 0.0236 62.83)",
+          "oklch(50% 0.0314 62.83)",
+          "oklch(62% 0.0289 62.83)",
+          "oklch(74% 0.0220 62.83)",
+          "oklch(86% 0.0119 62.83)",
+          "oklch(95% 0.0044 62.83)"
+        ]
+      },
+      "alert": {
+        "displayName": "Alert",
+        "role": "error",
+        "canonical": "#9b2710",
+        "tonalRamp": [
+          "oklch(15% 0.0389 32.89)",
+          "oklch(26% 0.0778 32.89)",
+          "oklch(38% 0.1167 32.89)",
+          "oklch(50% 0.1557 32.89)",
+          "oklch(62% 0.1432 32.89)",
+          "oklch(74% 0.1090 32.89)",
+          "oklch(86% 0.0591 32.89)",
+          "oklch(95% 0.0218 32.89)"
+        ]
+      },
+      "hover-edge": {
+        "displayName": "Hover Edge",
+        "role": "neutral",
+        "canonical": "#a78165",
+        "tonalRamp": [
+          "oklch(15% 0.0154 57.73)",
+          "oklch(26% 0.0308 57.73)",
+          "oklch(38% 0.0463 57.73)",
+          "oklch(50% 0.0617 57.73)",
+          "oklch(62% 0.0568 57.73)",
+          "oklch(74% 0.0432 57.73)",
+          "oklch(86% 0.0234 57.73)",
+          "oklch(95% 0.0086 57.73)"
+        ]
+      },
+      "hover-link": {
+        "displayName": "Hover Link",
+        "role": "neutral",
+        "canonical": "#a02f0b",
+        "tonalRamp": [
+          "oklch(15% 0.0387 36.04)",
+          "oklch(26% 0.0774 36.04)",
+          "oklch(38% 0.1160 36.04)",
+          "oklch(50% 0.1547 36.04)",
+          "oklch(62% 0.1423 36.04)",
+          "oklch(74% 0.1083 36.04)",
+          "oklch(86% 0.0588 36.04)",
+          "oklch(95% 0.0217 36.04)"
+        ]
+      },
+      "receipt": {
+        "displayName": "Receipt",
+        "role": "neutral",
+        "canonical": "#fff6ed",
+        "tonalRamp": [
+          "oklch(15% 0.0038 67.65)",
+          "oklch(26% 0.0077 67.65)",
+          "oklch(38% 0.0115 67.65)",
+          "oklch(50% 0.0154 67.65)",
+          "oklch(62% 0.0141 67.65)",
+          "oklch(74% 0.0108 67.65)",
+          "oklch(86% 0.0058 67.65)",
+          "oklch(95% 0.0022 67.65)"
+        ]
+      },
+      "receipt-edge": {
+        "displayName": "Receipt Edge",
+        "role": "neutral",
+        "canonical": "#f6dfca",
+        "tonalRamp": [
+          "oklch(15% 0.0095 64.75)",
+          "oklch(26% 0.0189 64.75)",
+          "oklch(38% 0.0284 64.75)",
+          "oklch(50% 0.0378 64.75)",
+          "oklch(62% 0.0348 64.75)",
+          "oklch(74% 0.0265 64.75)",
+          "oklch(86% 0.0144 64.75)",
+          "oklch(95% 0.0053 64.75)"
+        ]
+      },
+      "receipt-icon": {
+        "displayName": "Receipt Icon",
+        "role": "neutral",
+        "canonical": "#ffe5ce",
+        "tonalRamp": [
+          "oklch(15% 0.0105 63.80)",
+          "oklch(26% 0.0209 63.80)",
+          "oklch(38% 0.0314 63.80)",
+          "oklch(50% 0.0418 63.80)",
+          "oklch(62% 0.0385 63.80)",
+          "oklch(74% 0.0293 63.80)",
+          "oklch(86% 0.0159 63.80)",
+          "oklch(95% 0.0059 63.80)"
+        ]
+      },
+      "track-edge": {
+        "displayName": "Track Edge",
+        "role": "neutral",
+        "canonical": "#edc6ac",
+        "tonalRamp": [
+          "oklch(15% 0.0142 55.51)",
+          "oklch(26% 0.0283 55.51)",
+          "oklch(38% 0.0425 55.51)",
+          "oklch(50% 0.0567 55.51)",
+          "oklch(62% 0.0522 55.51)",
+          "oklch(74% 0.0397 55.51)",
+          "oklch(86% 0.0215 55.51)",
+          "oklch(95% 0.0079 55.51)"
+        ]
+      },
+      "track-ink": {
+        "displayName": "Track Ink",
+        "role": "neutral",
+        "canonical": "#a6370b",
+        "tonalRamp": [
+          "oklch(15% 0.0385 38.31)",
+          "oklch(26% 0.0770 38.31)",
+          "oklch(38% 0.1155 38.31)",
+          "oklch(50% 0.1540 38.31)",
+          "oklch(62% 0.1417 38.31)",
+          "oklch(74% 0.1078 38.31)",
+          "oklch(86% 0.0585 38.31)",
+          "oklch(95% 0.0216 38.31)"
+        ]
+      },
+      "empty": {
+        "displayName": "Empty",
+        "role": "neutral",
+        "canonical": "#fff3e7",
+        "tonalRamp": [
+          "oklch(15% 0.0051 67.58)",
+          "oklch(26% 0.0103 67.58)",
+          "oklch(38% 0.0154 67.58)",
+          "oklch(50% 0.0205 67.58)",
+          "oklch(62% 0.0189 67.58)",
+          "oklch(74% 0.0144 67.58)",
+          "oklch(86% 0.0078 67.58)",
+          "oklch(95% 0.0029 67.58)"
+        ]
+      },
+      "listening": {
+        "displayName": "Listening",
+        "role": "neutral",
+        "canonical": "#ffebdc",
+        "tonalRamp": [
+          "oklch(15% 0.0074 59.30)",
+          "oklch(26% 0.0148 59.30)",
+          "oklch(38% 0.0222 59.30)",
+          "oklch(50% 0.0296 59.30)",
+          "oklch(62% 0.0272 59.30)",
+          "oklch(74% 0.0207 59.30)",
+          "oklch(86% 0.0113 59.30)",
+          "oklch(95% 0.0041 59.30)"
+        ]
+      },
+      "guest": {
+        "displayName": "Guest",
+        "role": "neutral",
+        "canonical": "#fff1e2",
+        "tonalRamp": [
+          "oklch(15% 0.0062 69.44)",
+          "oklch(26% 0.0125 69.44)",
+          "oklch(38% 0.0187 69.44)",
+          "oklch(50% 0.0250 69.44)",
+          "oklch(62% 0.0230 69.44)",
+          "oklch(74% 0.0175 69.44)",
+          "oklch(86% 0.0095 69.44)",
+          "oklch(95% 0.0035 69.44)"
+        ]
+      },
+      "account-ink": {
+        "displayName": "Account Ink",
+        "role": "neutral",
+        "canonical": "#291f19",
+        "tonalRamp": [
+          "oklch(15% 0.0048 52.54)",
+          "oklch(26% 0.0096 52.54)",
+          "oklch(38% 0.0143 52.54)",
+          "oklch(50% 0.0191 52.54)",
+          "oklch(62% 0.0176 52.54)",
+          "oklch(74% 0.0134 52.54)",
+          "oklch(86% 0.0073 52.54)",
+          "oklch(95% 0.0027 52.54)"
+        ]
+      },
+      "account-action": {
+        "displayName": "Account Action",
+        "role": "secondary",
+        "canonical": "#bd3e11",
+        "tonalRamp": [
+          "oklch(15% 0.0427 37.31)",
+          "oklch(26% 0.0854 37.31)",
+          "oklch(38% 0.1281 37.31)",
+          "oklch(50% 0.1708 37.31)",
+          "oklch(62% 0.1571 37.31)",
+          "oklch(74% 0.1195 37.31)",
+          "oklch(86% 0.0649 37.31)",
+          "oklch(95% 0.0239 37.31)"
+        ]
+      },
+      "account-paper": {
+        "displayName": "Account Paper",
+        "role": "neutral",
+        "canonical": "#fffefa",
+        "tonalRamp": [
+          "oklch(15% 0.0013 95.10)",
+          "oklch(26% 0.0027 95.10)",
+          "oklch(38% 0.0040 95.10)",
+          "oklch(50% 0.0054 95.10)",
+          "oklch(62% 0.0049 95.10)",
+          "oklch(74% 0.0038 95.10)",
+          "oklch(86% 0.0020 95.10)",
+          "oklch(95% 0.0008 95.10)"
+        ]
+      },
+      "account-sun": {
+        "displayName": "Account Sun",
+        "role": "neutral",
+        "canonical": "#ffead4",
+        "tonalRamp": [
+          "oklch(15% 0.0093 68.66)",
+          "oklch(26% 0.0185 68.66)",
+          "oklch(38% 0.0278 68.66)",
+          "oklch(50% 0.0370 68.66)",
+          "oklch(62% 0.0341 68.66)",
+          "oklch(74% 0.0259 68.66)",
+          "oklch(86% 0.0141 68.66)",
+          "oklch(95% 0.0052 68.66)"
+        ]
+      },
+      "account-muted": {
+        "displayName": "Account Muted",
+        "role": "neutral",
+        "canonical": "#675e6e",
+        "tonalRamp": [
+          "oklch(15% 0.0068 310.44)",
+          "oklch(26% 0.0137 310.44)",
+          "oklch(38% 0.0205 310.44)",
+          "oklch(50% 0.0274 310.44)",
+          "oklch(62% 0.0252 310.44)",
+          "oklch(74% 0.0192 310.44)",
+          "oklch(86% 0.0104 310.44)",
+          "oklch(95% 0.0038 310.44)"
+        ]
+      },
+      "account-edge": {
+        "displayName": "Account Edge",
+        "role": "neutral",
+        "canonical": "#d6cfda",
+        "tonalRamp": [
+          "oklch(15% 0.0042 313.60)",
+          "oklch(26% 0.0084 313.60)",
+          "oklch(38% 0.0126 313.60)",
+          "oklch(50% 0.0168 313.60)",
+          "oklch(62% 0.0154 313.60)",
+          "oklch(74% 0.0117 313.60)",
+          "oklch(86% 0.0064 313.60)",
+          "oklch(95% 0.0023 313.60)"
+        ]
+      },
+      "account-placeholder": {
+        "displayName": "Account Placeholder",
+        "role": "neutral",
+        "canonical": "#81778b",
+        "tonalRamp": [
+          "oklch(15% 0.0081 307.85)",
+          "oklch(26% 0.0161 307.85)",
+          "oklch(38% 0.0242 307.85)",
+          "oklch(50% 0.0323 307.85)",
+          "oklch(62% 0.0297 307.85)",
+          "oklch(74% 0.0226 307.85)",
+          "oklch(86% 0.0123 307.85)",
+          "oklch(95% 0.0045 307.85)"
+        ]
+      },
+      "account-hover": {
+        "displayName": "Account Hover",
+        "role": "neutral",
+        "canonical": "#9d3010",
+        "tonalRamp": [
+          "oklch(15% 0.0375 35.79)",
+          "oklch(26% 0.0750 35.79)",
+          "oklch(38% 0.1126 35.79)",
+          "oklch(50% 0.1501 35.79)",
+          "oklch(62% 0.1381 35.79)",
+          "oklch(74% 0.1051 35.79)",
+          "oklch(86% 0.0570 35.79)",
+          "oklch(95% 0.0210 35.79)"
+        ]
+      },
+      "account-error": {
+        "displayName": "Account Error",
+        "role": "error",
+        "canonical": "#a42430",
+        "tonalRamp": [
+          "oklch(15% 0.0408 21.51)",
+          "oklch(26% 0.0816 21.51)",
+          "oklch(38% 0.1224 21.51)",
+          "oklch(50% 0.1632 21.51)",
+          "oklch(62% 0.1502 21.51)",
+          "oklch(74% 0.1142 21.51)",
+          "oklch(86% 0.0620 21.51)",
+          "oklch(95% 0.0228 21.51)"
+        ]
+      },
+      "account-notice": {
+        "displayName": "Account Notice",
+        "role": "neutral",
+        "canonical": "#147344",
+        "tonalRamp": [
+          "oklch(15% 0.0282 155.54)",
+          "oklch(26% 0.0564 155.54)",
+          "oklch(38% 0.0845 155.54)",
+          "oklch(50% 0.1127 155.54)",
+          "oklch(62% 0.1037 155.54)",
+          "oklch(74% 0.0789 155.54)",
+          "oklch(86% 0.0428 155.54)",
+          "oklch(95% 0.0158 155.54)"
+        ]
+      },
+      "account-choice": {
+        "displayName": "Account Choice",
+        "role": "neutral",
+        "canonical": "#fff3eb",
+        "tonalRamp": [
+          "oklch(15% 0.0042 56.19)",
+          "oklch(26% 0.0084 56.19)",
+          "oklch(38% 0.0126 56.19)",
+          "oklch(50% 0.0168 56.19)",
+          "oklch(62% 0.0155 56.19)",
+          "oklch(74% 0.0118 56.19)",
+          "oklch(86% 0.0064 56.19)",
+          "oklch(95% 0.0024 56.19)"
+        ]
+      },
+      "account-focus": {
+        "displayName": "Account Focus",
+        "role": "neutral",
+        "canonical": "#ca451b",
+        "tonalRamp": [
+          "oklch(15% 0.0441 36.71)",
+          "oklch(26% 0.0883 36.71)",
+          "oklch(38% 0.1324 36.71)",
+          "oklch(50% 0.1765 36.71)",
+          "oklch(62% 0.1624 36.71)",
+          "oklch(74% 0.1236 36.71)",
+          "oklch(86% 0.0671 36.71)",
+          "oklch(95% 0.0247 36.71)"
+        ]
+      },
+      "profile-tabs": {
+        "displayName": "Profile Tabs",
+        "role": "neutral",
+        "canonical": "#f5eee6",
+        "tonalRamp": [
+          "oklch(15% 0.0033 71.33)",
+          "oklch(26% 0.0065 71.33)",
+          "oklch(38% 0.0098 71.33)",
+          "oklch(50% 0.0131 71.33)",
+          "oklch(62% 0.0120 71.33)",
+          "oklch(74% 0.0092 71.33)",
+          "oklch(86% 0.0050 71.33)",
+          "oklch(95% 0.0018 71.33)"
+        ]
+      },
+      "profile-active": {
+        "displayName": "Profile Active",
+        "role": "neutral",
+        "canonical": "#aa350d",
+        "tonalRamp": [
+          "oklch(15% 0.0399 36.81)",
+          "oklch(26% 0.0798 36.81)",
+          "oklch(38% 0.1197 36.81)",
+          "oklch(50% 0.1596 36.81)",
+          "oklch(62% 0.1469 36.81)",
+          "oklch(74% 0.1117 36.81)",
+          "oklch(86% 0.0607 36.81)",
+          "oklch(95% 0.0223 36.81)"
+        ]
+      },
+      "history-muted": {
+        "displayName": "History Muted",
+        "role": "neutral",
+        "canonical": "#655c55",
+        "tonalRamp": [
+          "oklch(15% 0.0040 60.30)",
+          "oklch(26% 0.0080 60.30)",
+          "oklch(38% 0.0120 60.30)",
+          "oklch(50% 0.0161 60.30)",
+          "oklch(62% 0.0148 60.30)",
+          "oklch(74% 0.0112 60.30)",
+          "oklch(86% 0.0061 60.30)",
+          "oklch(95% 0.0022 60.30)"
+        ]
+      },
+      "history-ink": {
+        "displayName": "History Ink",
+        "role": "neutral",
+        "canonical": "#92370e",
+        "tonalRamp": [
+          "oklch(15% 0.0331 40.91)",
+          "oklch(26% 0.0662 40.91)",
+          "oklch(38% 0.0994 40.91)",
+          "oklch(50% 0.1325 40.91)",
+          "oklch(62% 0.1219 40.91)",
+          "oklch(74% 0.0927 40.91)",
+          "oklch(86% 0.0503 40.91)",
+          "oklch(95% 0.0185 40.91)"
+        ]
+      },
+      "delivered-ink": {
+        "displayName": "Delivered Ink",
+        "role": "neutral",
+        "canonical": "#165e37",
+        "tonalRamp": [
+          "oklch(15% 0.0237 154.72)",
+          "oklch(26% 0.0475 154.72)",
+          "oklch(38% 0.0712 154.72)",
+          "oklch(50% 0.0949 154.72)",
+          "oklch(62% 0.0873 154.72)",
+          "oklch(74% 0.0664 154.72)",
+          "oklch(86% 0.0361 154.72)",
+          "oklch(95% 0.0133 154.72)"
+        ]
+      },
+      "delivered": {
+        "displayName": "Delivered",
+        "role": "neutral",
+        "canonical": "#e4f4e7",
+        "tonalRamp": [
+          "oklch(15% 0.0060 151.18)",
+          "oklch(26% 0.0121 151.18)",
+          "oklch(38% 0.0181 151.18)",
+          "oklch(50% 0.0241 151.18)",
+          "oklch(62% 0.0222 151.18)",
+          "oklch(74% 0.0169 151.18)",
+          "oklch(86% 0.0092 151.18)",
+          "oklch(95% 0.0034 151.18)"
+        ]
+      },
+      "cancelled": {
+        "displayName": "Cancelled",
+        "role": "neutral",
+        "canonical": "#f2efed",
+        "tonalRamp": [
+          "oklch(15% 0.0011 56.37)",
+          "oklch(26% 0.0021 56.37)",
+          "oklch(38% 0.0032 56.37)",
+          "oklch(50% 0.0042 56.37)",
+          "oklch(62% 0.0039 56.37)",
+          "oklch(74% 0.0029 56.37)",
+          "oklch(86% 0.0016 56.37)",
+          "oklch(95% 0.0006 56.37)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Genie question"
+      },
+      "tablet-display": {
+        "displayName": "Tablet Display",
+        "purpose": "Genie question up to 930px"
+      },
+      "small-display": {
+        "displayName": "Small Display",
+        "purpose": "Genie question up to 760px"
+      },
+      "mobile-display-base": {
+        "displayName": "Mobile Display Base",
+        "purpose": "Base mobile hero rule before the more specific marketplace override"
+      },
+      "mobile-display": {
+        "displayName": "Mobile Display",
+        "purpose": "Effective marketplace question up to 600px"
+      },
+      "compact-poster": {
+        "displayName": "Compact Poster",
+        "purpose": "Account illustration headline up to 800px"
+      },
+      "wordmark": {
+        "displayName": "Wordmark",
+        "purpose": "Marketplace wordmark"
+      },
+      "account-brand": {
+        "displayName": "Account Brand",
+        "purpose": "Account wordmark"
+      },
+      "compact-brand": {
+        "displayName": "Compact Brand",
+        "purpose": "Account wordmark up to 800px"
+      },
+      "account-title": {
+        "displayName": "Account Title",
+        "purpose": "Account page heading"
+      },
+      "poster": {
+        "displayName": "Poster",
+        "purpose": "Account illustration headline"
+      },
+      "guest-title": {
+        "displayName": "Guest Title",
+        "purpose": "Group menu heading"
+      },
+      "section": {
+        "displayName": "Section",
+        "purpose": "Marketplace section"
+      },
+      "compact-section": {
+        "displayName": "Compact Section",
+        "purpose": "Tablet section"
+      },
+      "mobile-section": {
+        "displayName": "Mobile Section",
+        "purpose": "Mobile results heading"
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Restaurant name"
+      },
+      "history": {
+        "displayName": "History",
+        "purpose": "Past order restaurant"
+      },
+      "save": {
+        "displayName": "Save",
+        "purpose": "Account primary action"
+      },
+      "field": {
+        "displayName": "Field",
+        "purpose": "Profile field value"
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Marketplace body"
+      },
+      "action": {
+        "displayName": "Action",
+        "purpose": "Drawer primary action"
+      },
+      "cuisine": {
+        "displayName": "Cuisine",
+        "purpose": "Cuisine choice"
+      },
+      "filter": {
+        "displayName": "Filter",
+        "purpose": "Filters and quantity controls"
+      },
+      "choice": {
+        "displayName": "Choice",
+        "purpose": "Diet and allergen choices"
+      },
+      "rating": {
+        "displayName": "Rating",
+        "purpose": "Restaurant rating"
+      },
+      "tracking": {
+        "displayName": "Tracking",
+        "purpose": "Order tracking actions"
+      },
+      "suggestion": {
+        "displayName": "Suggestion",
+        "purpose": "Genie suggestions"
+      },
+      "eta": {
+        "displayName": "Eta",
+        "purpose": "Delivery time badge"
+      },
+      "compact-filter": {
+        "displayName": "Compact Filter",
+        "purpose": "Mobile filter"
+      },
+      "compact-eta": {
+        "displayName": "Compact Eta",
+        "purpose": "Mobile delivery time badge"
+      }
+    },
+    "shadows": [
+      {
+        "name": "prompt",
+        "value": "0 4px 15px #75270312, 0 1px 3px #7527030d",
+        "purpose": "Genie prompt"
+      },
+      {
+        "name": "heart",
+        "value": "0 1px 3px #30150f60",
+        "purpose": "Save icon drop shadow"
+      },
+      {
+        "name": "profile",
+        "value": "0 1px 5px #52250918",
+        "purpose": "Active profile tab"
+      },
+      {
+        "name": "reply",
+        "value": "0 8px 0 9px white",
+        "purpose": "Sticky chat composer"
+      }
+    ],
+    "motion": [
+      {
+        "name": "photo",
+        "value": "transform 0.32s ease",
+        "purpose": "Photo hover unless reduced motion is requested"
+      },
+      {
+        "name": "account",
+        "value": "background 0.15s",
+        "purpose": "Account save action unless reduced motion is requested"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact-grid",
+        "value": "1120px"
+      },
+      {
+        "name": "three-columns",
+        "value": "930px"
+      },
+      {
+        "name": "stack-account",
+        "value": "800px"
+      },
+      {
+        "name": "two-columns",
+        "value": "760px"
+      },
+      {
+        "name": "mobile",
+        "value": "600px"
+      },
+      {
+        "name": "compact-prompt",
+        "value": "540px"
+      },
+      {
+        "name": "compact-order",
+        "value": "380px"
+      },
+      {
+        "name": "compact-brand",
+        "value": "375px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Twiggy home",
+      "kind": "nav",
+      "refersTo": "navigation",
+      "description": "The bowl and wordmark return to the marketplace.",
+      "html": "<button type=\"button\" class=\"ds-navigation\" aria-label=\"Twiggy home\"><svg viewBox=\"0 0 48 44\" width=\"41\" aria-hidden=\"true\"> <path d=\"M2 18h44a22 20 0 0 1-44 0M14 37h20v4H14z\" fill=\"currentColor\" /> <path d=\"M13 13q-3-3 2-8m8 8q-4-4 2-10m8 10q-3-3 2-8\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"4\" stroke-linecap=\"round\" /> <path d=\"M16 25q7 10 16 0\" stroke=\"white\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\" /> </svg>twiggy</button>",
+      "css": ".ds-navigation{box-sizing:border-box;font:400 15px/1.45 \"DM Sans Variable\",sans-serif;color:#241f1b;display:flex;align-items:center;gap:5px;height:84px;color:#e9470d;font:800 35px/1 \"Bricolage Grotesque Variable\",sans-serif;letter-spacing:-1.45px;background:white;border:none;cursor:pointer}.ds-navigation:hover,.ds-navigation:active{color:#e9470d}.ds-navigation:focus-visible{outline:3px solid #9e330d;outline-offset:3px}.ds-navigation:disabled{opacity:.55;cursor:wait}"
+    },
+    {
+      "name": "Primary action",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Approve the current preview.",
+      "html": "<button type=\"button\" class=\"ds-button-primary\">Place order</button>",
+      "css": ".ds-button-primary{box-sizing:border-box;font:400 15px/1.45 \"DM Sans Variable\",sans-serif;color:#241f1b;cursor:pointer;border:none;width:100%;min-height:48px;font-weight:650;border-radius:30px;padding:10px 16px;background:var(--red,#c13b0b);color:white}.ds-button-primary:hover,.ds-button-primary:active{background:#ab3106}.ds-button-primary:focus-visible{outline:3px solid #9e330d;outline-offset:3px}.ds-button-primary:disabled{opacity:.55;cursor:wait}"
+    },
+    {
+      "name": "Secondary action",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Decline the current decision.",
+      "html": "<button type=\"button\" class=\"ds-button-outline\">Stop</button>",
+      "css": ".ds-button-outline{box-sizing:border-box;font:400 15px/1.45 \"DM Sans Variable\",sans-serif;color:#241f1b;cursor:pointer;border:none;width:100%;min-height:48px;font-weight:650;border-radius:30px;padding:10px 16px;background:white;color:var(--red,#c13b0b);border:1px solid var(--edge,#e6dfd9)}.ds-button-outline:hover,.ds-button-outline:active{background:#fff1e5;color:#ab3008;border-color:#f3b592}.ds-button-outline:focus-visible{outline:3px solid #9e330d;outline-offset:3px}.ds-button-outline:disabled{opacity:.55;cursor:wait}"
+    },
+    {
+      "name": "Account action",
+      "kind": "button",
+      "refersTo": "button-save",
+      "description": "Save profile preferences.",
+      "html": "<button type=\"button\" class=\"ds-button-save\">Save preferences</button>",
+      "css": ".ds-button-save{box-sizing:border-box;font:400 15px/1.45 \"DM Sans Variable\",sans-serif;color:#241f1b;cursor:pointer;border:none;background:#bd3e11;color:white;width:100%;min-height:55px;border-radius:14px;font-size:17px;font-weight:700;transition:background .15s}.ds-button-save:hover,.ds-button-save:active{background:#9d3010}.ds-button-save:focus-visible{outline:3px solid #9e330d;outline-offset:3px}.ds-button-save:disabled{opacity:.55;cursor:wait}.ds-button-save:focus-visible{outline-color:#ca451b}.ds-button-save:disabled{opacity:.72}@media(prefers-reduced-motion:reduce){.ds-button-save{transition:none}}"
+    },
+    {
+      "name": "Selected filter",
+      "kind": "chip",
+      "refersTo": "filter-selected",
+      "description": "An active vegetarian filter.",
+      "html": "<button type=\"button\" class=\"ds-filter-selected\" aria-pressed=\"true\"><svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 21 15 9M5 19C1 4 15 8 21 3 22 16 15 23 5 19Z\"/></svg>Veg</button>",
+      "css": ".ds-filter-selected{box-sizing:border-box;font:400 15px/1.45 \"DM Sans Variable\",sans-serif;color:#241f1b;cursor:pointer;border:none;display:inline-flex;align-items:center;gap:7px;background:#fff1e5;color:#ab3008;border:1px solid #f3b592;border-radius:28px;padding:10px 16px;font-size:14px;font-weight:560}.ds-filter-selected:hover,.ds-filter-selected:active{border-color:#a78165}.ds-filter-selected:focus-visible{outline:3px solid #9e330d;outline-offset:3px}.ds-filter-selected:disabled{opacity:.55;cursor:wait}"
+    },
+    {
+      "name": "Direct search",
+      "kind": "input",
+      "refersTo": "search",
+      "description": "Filter by restaurant or dish.",
+      "html": "<label class=\"ds-search\"><svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M17 17L22 22M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0\"/></svg><input type=\"search\" aria-label=\"Search restaurants or dishes\" placeholder=\"Search food or places\"></label>",
+      "css": ".ds-search{box-sizing:border-box;font:400 15px/1.45 \"DM Sans Variable\",sans-serif;color:#241f1b;display:flex;align-items:center;gap:12px;height:47px;max-width:485px;color:#71675e;background:#faf9f8;border:1px solid #e6e1dd;border-radius:30px;padding:0 19px}.ds-search:hover,.ds-search:active{color:#71675e}.ds-search:focus-visible{outline:3px solid #9e330d;outline-offset:3px}.ds-search:disabled{opacity:.55;cursor:wait}.ds-search input{min-width:0;flex:1;background:transparent;border:0;color:#261e17;font:inherit;outline:none}.ds-search input::placeholder{color:#736c66}.ds-search:focus-within{outline:2px solid var(--red,#c13b0b);outline-offset:2px}"
+    },
+    {
+      "name": "Ask Genie",
+      "kind": "custom",
+      "refersTo": "genie-prompt",
+      "description": "Editable request with separate dictation and send controls.",
+      "html": "<div class=\"ds-genie-prompt\"><svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9Z\"/></svg><input aria-label=\"Ask Genie\" placeholder=\"Ask Genie in English or Hinglish…\"><button type=\"button\" aria-label=\"Speak your request\"><svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0ZM5 10a7 7 0 0 0 14 0M12 17v5\"/></svg></button><button type=\"button\" aria-label=\"Open Genie\"><svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 20V4M5 11L12 4L19 11\"/></svg></button></div>",
+      "css": ".ds-genie-prompt{box-sizing:border-box;font:400 15px/1.45 \"DM Sans Variable\",sans-serif;color:#241f1b;display:flex;align-items:center;gap:13px;background:white;height:62px;padding:7px 8px 7px 22px;border-radius:38px;font-size:16px;box-shadow:0 4px 15px #75270312, 0 1px 3px #7527030d}.ds-genie-prompt:hover,.ds-genie-prompt:active{background:white}.ds-genie-prompt:focus-visible{outline:3px solid #9e330d;outline-offset:3px}.ds-genie-prompt:disabled{opacity:.55;cursor:wait}.ds-genie-prompt>svg{color:#e44b13}.ds-genie-prompt input{min-width:0;flex:1;outline:none;border:0;font:inherit;color:#261e17}.ds-genie-prompt input::placeholder{color:#736c66}.ds-genie-prompt:focus-within{outline:2px solid var(--red,#c13b0b);outline-offset:2px}.ds-genie-prompt button{display:grid;place-items:center;flex:none;border:0;border-radius:50%;width:44px;height:44px;background:white;color:var(--red,#c13b0b);cursor:pointer}.ds-genie-prompt button:hover,.ds-genie-prompt button:active{background:#ffebdc}.ds-genie-prompt button:last-child{width:46px;height:46px;background:#e7440a;color:white}.ds-genie-prompt button:last-child:hover,.ds-genie-prompt button:last-child:active{background:#ab3106}.ds-genie-prompt button:focus-visible{outline:3px solid #9e330d;outline-offset:3px}@media(max-width:540px){.ds-genie-prompt>svg{display:none}.ds-genie-prompt{gap:4px;padding-left:14px;height:53px}.ds-genie-prompt button:last-child{width:39px;height:39px}}"
+    },
+    {
+      "name": "Order status",
+      "kind": "card",
+      "refersTo": "receipt",
+      "description": "Written order status and an explicit tracking action.",
+      "html": "<section class=\"ds-receipt\" aria-label=\"Last order\"><div role=\"status\"><span><svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" width=\"23\" height=\"23\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 12L11 14L16 9M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12\"/></svg></span><div><strong>Order accepted</strong><p>2 items · ₹456</p></div></div><button type=\"button\">Track order</button></section>",
+      "css": ".ds-receipt{box-sizing:border-box;font:400 15px/1.45 \"DM Sans Variable\",sans-serif;color:#241f1b;background:#fff6ed;border:1px solid #f6dfca;border-radius:18px;padding:18px}.ds-receipt:hover,.ds-receipt:active{background:#fff6ed}.ds-receipt:focus-visible{outline:3px solid #9e330d;outline-offset:3px}.ds-receipt:disabled{opacity:.55;cursor:wait}.ds-receipt>div{display:flex;gap:13px;align-items:center}.ds-receipt span{display:grid;place-items:center;color:var(--red,#c13b0b);background:#ffe5ce;border-radius:50%;width:46px;height:46px}.ds-receipt strong{font-size:18px;font-weight:690;letter-spacing:-.025em}.ds-receipt p{margin:4px 0 0;font-size:14px;color:var(--gray,#685f58)}.ds-receipt button{cursor:pointer;width:100%;margin-top:16px;min-height:44px;padding:0 8px;border-radius:30px;font:630 14px \"DM Sans Variable\",sans-serif;background:white;border:1px solid #edc6ac;color:#a6370b}.ds-receipt button:hover,.ds-receipt button:active{background:#ffe5ce}.ds-receipt button:focus-visible{outline:3px solid #9e330d;outline-offset:3px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Twiggy food marketplace",
+    "overview": "The marketplace is a task surface for choosing food. Use a white canvas, dark espresso type, burnt orange actions, pale peach and an illustrated bowl mascot. DM Sans carries details and labels. Bricolage Grotesque gives the wordmark and main question a softer rhythm. Keep the catalogue photography prominent with rounded crops, readable prices and quiet metadata.\n\nUse the search pill for direct queries and the illustrated Genie area for conversational requests. Preserve the same order of controls on narrow screens. Use visible focus, labelled controls, touch targets and clear text alongside colour for decisions.",
+    "keyCharacteristics": [
+      "Food photography leads each listing.",
+      "Search and conversation have distinct entry points.",
+      "Prices, timing and consent stay legible at every size."
+    ],
+    "rules": [],
+    "dos": [
+      "Do keep the city, search, cart and account actions accessible when the header wraps.",
+      "Do pair selection, errors and delivery states with text or a labelled control.",
+      "Do keep the current total and explicit approval step together."
+    ],
+    "donts": [
+      "Don't reorder the prompt, microphone and Send controls on a narrow screen.",
+      "Don't use colour alone to distinguish an approved, cancelled or delivered order.",
+      "Don't use illustrative cuisine images as evidence of a dish’s ingredients."
+    ]
+  }
+}
