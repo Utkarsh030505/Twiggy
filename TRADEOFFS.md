@@ -2,6 +2,13 @@
 
 **23 December 2026 · Plan v1.1.** The project owner approved option A and then requested resumable Human-in-the-Loop (HITL) decisions with LangGraph. This changes D08 and adds D15–D18. The public MCP contract and commerce safeguards remain unchanged.
 
+## Bonus decisions · 27 December 2026
+
+- Browser speech avoids a new server audio pipeline. Recognition availability, network processing and accents depend on the browser. An editable draft keeps recognition mistakes away from automatic submission.
+- Roman Hinglish command handling keeps approvals deterministic. Gemini handles open-ended interpretation. Some labels, errors and responses remain in English.
+- A short-lived link lets guests participate without signup. Anyone holding it can view filtered choices and quantities and add within host limits. No guest identity or individual medical profile is inferred. The host can revoke access, remove items and approve the final selection.
+- India-time suggestions use local clock arithmetic. This covers the time-of-day option with no weather key, location permission or extra model request.
+
 ## Phase 4 decisions · 27 December 2026
 
 - Preserve the original live score after fixes. Repeat the affected workflow using local fixtures to conserve quota. This checks the graph and commerce path but cannot measure how often Gemini will produce the same interpretation.

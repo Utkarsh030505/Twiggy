@@ -1,4 +1,7 @@
 "use client";
+import {Dictate,ReadReply} from "./voice";
+import {GroupControls} from "./group-controls";
+import {mealIdea} from "../lib/meal";
 import Image from "next/image";
 import { Mark } from "./mark";
 import Link from "next/link";
@@ -114,7 +117,6 @@ const pictures: Record<string, number[]> = {
 };
 const suggestions = [
   "Spicy food under ₹300",
-  "A light Jain lunch",
   "Dessert under ₹150",
 ];
 function Photo({ index }: { index: number }) {
@@ -139,6 +141,13 @@ function word(s: string) {
   return s.replaceAll("_", " ").toLowerCase();
 }
 export default function Market() {
+  const [idea,setIdea]=useState("");
+  useEffect(()=>{
+    const refresh=()=>setIdea(mealIdea(new Date()));
+    refresh();
+    const timer=setInterval(refresh,60000);
+    return ()=>clearInterval(timer);
+  },[]);
   const [city, setCity] = useState("Bengaluru"),
     [restaurants, setRestaurants] = useState<Restaurant[]>([]);
   const [error, setError] = useState(""),
@@ -482,11 +491,12 @@ export default function Market() {
               <Sparkles size={23} />
               <input
                 aria-label="Ask Genie"
-                placeholder="Ask Genie for a dish or budget…"
+                placeholder="Ask Genie in English or Hinglish…"
                 maxLength={500}
                 value={question}
                 onChange={(e) => setQuestion(e.target.value)}
               />
+              <Dictate write={setQuestion} disabled={!ready||busy}/>
               <button
                 className="orb"
                 disabled={!ready || busy}
@@ -505,7 +515,7 @@ export default function Market() {
                   Continue chat
                 </button>
               )}
-              {suggestions.map((s) => (
+              {[idea,...suggestions].filter(Boolean).map((s) => (
                 <button
                   key={s}
                   disabled={!ready || busy}
@@ -780,7 +790,7 @@ export default function Market() {
                   {!chat.messages.length && !busy && (
                     <p>
                       Tell me what you’d like, your budget and anything to
-                      avoid.
+                      avoid. English or Hinglish works.
                     </p>
                   )}
                   {chat.messages.map((m, i) => (
@@ -791,6 +801,7 @@ export default function Market() {
                   {busy && <p>{draft || "Checking…"}</p>}
                 </div>
               )}
+              {panel==="chat"&&!busy&&chat.messages.at(-1)?.who==="genie"&&<ReadReply key={chat.version} text={chat.messages.at(-1)!.text}/>}
               {tools.length > 0 && (
                 <small className="trace">{tools.map(word).join(" → ")}</small>
               )}
@@ -853,9 +864,12 @@ export default function Market() {
                   </div>
                 )
               )}
+              {cart&&count>0&&<GroupControls token={token} update={setCart} busy={busy} revision={cart.revision}/>}
               {decision && panel === "chat" && (
                 <>
-                  {decision.expires && (
+                  {decision.revision !== undefined && decision.revision !== cart?.revision ? (
+                    <button className="bonusLink" disabled={disabled} onClick={()=>send("Checkout")}>Review updated cart</button>
+                  ) : decision.expires && (
                     <small>
                       Review by{" "}
                       {new Date(decision.expires).toLocaleTimeString()}
@@ -917,6 +931,7 @@ export default function Market() {
                     }
                     onChange={(e) => setQuestion(e.target.value)}
                   />
+                  <Dictate write={setQuestion} disabled={disabled}/>
                   <button
                     className="orb"
                     disabled={disabled || !question.trim()}

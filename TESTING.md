@@ -2,6 +2,18 @@
 
 **Plan v1.1 · Updated 27 December 2026.** The acceptance checks below apply to the [four project phases](PROJECT_PLAN.md). Results cover all four phases locally.
 
+## Bonus build verification
+
+Use a dedicated loopback database, the restricted runtime login, local Auth and the original catalogue. Apply all four migrations. No live Gemini quota is needed for these tests.
+
+| Check | Coverage |
+| --- | --- |
+| `npm test` | 58 passing tests, including Hinglish limits, unambiguous consent, restaurant-name matching and five IST meal windows |
+| `npm run check:commerce` | Guest diet, allergy, budget and restaurant restrictions, invitation expiry and replacement, owner isolation, preview invalidation and closing links upon order placement |
+| `npm run build` and `npm run test:e2e` | Six scenarios covering the previous browser flows, dictation into an editable draft, a Hinglish dosa preview, read-aloud text, separate guest browser, stale additions, updated preview, rejection and breakfast suggestions without cart changes |
+
+The speech test simulates recognition and synthesis. Verify a real microphone and audible output on a supported HTTPS browser before demonstrating. Test a denied permission and an unsupported browser for typed fallback. The new flows used deterministic interpretation. The 40-case live report below predates these changes.
+
 ## Phase 4 results
 
 **27 December 2026, 13:23–13:26 IST.** The [case report](reports/phase4-local.json) preserves the live run on `afc0a85`, including source hashes, case timings, stage names and tool calls. The exported report omits response text. No cases were skipped or replaced. All 40 fresh profiles used the local app and PostgreSQL. Only interpretation used live Gemini. The 13 distinct texts repeat across profiles.

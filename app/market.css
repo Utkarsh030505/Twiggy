@@ -481,7 +481,7 @@ body:has(dialog[open]) {
 .basket p {
   overflow-wrap: anywhere;
 }
-.reply {
+.market .ask.reply {
   border: 1px solid var(--edge);
   position: sticky;
   bottom: 0;
@@ -923,4 +923,37 @@ body:has(dialog[open]) {
 }
 @media (max-width: 380px) {
   .recentOrder { padding: 14px; }
+}
+
+.voice {display:flex;flex:none}
+.ask {position:relative}
+.voiceButton,.bonusLink{
+ display:inline-flex;align-items:center;justify-content:center;gap:7px;
+ color:var(--red);font-weight:650;min-height:44px;font-size:14px;
+}
+.voiceButton{width:44px;border-radius:50%}
+.voiceButton:hover,.voiceButton[aria-pressed=true]{background:#ffebdc}
+.voice [role=status]{
+ position:absolute;bottom:calc(100% + 4px);right:0;z-index:3;background:#382115;
+ color:white;padding:9px 14px;font-size:14px;border-radius:14px;max-width:100%;
+}
+.bonusLink:hover{text-decoration:underline;text-underline-offset:4px}
+.groupBox{border-top:1px solid var(--edge);margin-top:12px;padding-top:6px}
+.groupBox .row{flex-wrap:wrap}
+.groupBox p,.guest small{color:var(--gray);font-size:14px}
+.groupBox p:not(:empty){margin-bottom:10px}
+.copyRow,.guestIntro{display:flex;align-items:center;gap:12px}
+.market .copyRow input:focus-visible{outline:2px solid var(--red)}
+.copyRow input{min-width:0;flex:1;padding:10px;border:1px solid var(--edge);border-radius:12px;font-size:16px}
+.guest{max-width:650px;padding:24px 20px 56px;margin:auto}
+.guest h1{margin:40px 0 16px;font:700 clamp(30px,5vw,42px)/1.1 "Bricolage Grotesque Variable",sans-serif}
+.guestIntro{background:#fff1e2;padding:16px;border-radius:18px;margin-bottom:14px}
+.guest [role=status]:not(:empty){color:var(--red);margin:12px 0;font-weight:600}
+.guest .bonusLink{flex:none}
+.guest .item{justify-content:space-between}
+.guest .item button:disabled{opacity:1;color:var(--gray);cursor:default}
+@media(max-width:540px){
+ .market .ask{gap:4px;padding-left:14px}
+ .market .ask input{min-width:0}
+ .market .ask>svg{display:none}
 }

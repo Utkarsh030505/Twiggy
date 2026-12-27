@@ -1,6 +1,6 @@
 # Twiggy Genie
 
-**Phase 4 · Local verification · Submission deadline 27 December 2026**
+**Bonus build · Local verification · Submission deadline 27 December 2026**
 
 Twiggy Genie lets customers in six Indian cities search menus, edit a cart, approve an order and track simulated delivery through the web chat or an MCP client.
 
@@ -16,6 +16,13 @@ The stack uses Next.js 16 and TypeScript on Node.js 24 LTS, LangGraph, Supabase 
 4. Use **Track** or ask to cancel after placing an order. The simulator advances independently. Tracking updates on request.
 
 Saving preferences returns you to the marketplace. Signed-in customers can open **Profile → Order history** to see their orders, newest first. Temporary demo orders stay separate from signed-in accounts.
+
+## Try the bonus features
+
+- **Voice.** On HTTPS or localhost in a supporting browser, select the microphone, allow access and speak. Review the editable transcript before sending. Choose **Read aloud** under a Genie reply. Browser speech recognition may use an external speech service. Twiggy gets only submitted text. Typing remains available.
+- **Hinglish.** Try “Dosa chahiye, moongfali nahi”, “do kar do”, “nahi” or “order kahan hai?”. A standalone “haan” at an active approval accepts that step. Always check the displayed quantity and total. Support focuses on Roman Hindi mixed with English.
+- **Group orders.** Add the first dish, select **Start a group order** and copy the link to trusted friends. They can see the filtered menu and shared quantities and add one item at a time. The host's restrictions apply. Guests should check their own allergens. **End invite** closes access while keeping the dishes. Choose **Review updated cart** if a guest changed an earlier preview. Only the host approves. Links expire in 30 minutes and close on checkout or an empty cart. Reopening the drawer may require replacing the link to copy it again.
+- **Meal ideas.** The meal suggestion follows Indian time. Breakfast starts at 05:00, lunch at 11:00, evening snacks at 16:00, dinner at 19:00 and late snacks at 23:00. Suggestions search the filtered catalogue without adding items or using a weather service.
 
 ## Open the prepared Windows workspace
 
@@ -127,6 +134,8 @@ Cases 5 and 6 could not exercise the required checks. Cases 20, 29 and 34 return
 To reproduce, configure a seeded local test database and Auth on 127.0.0.1, then run `npm run build` and `npm run eval:local -- --live`. This consumes Gemini quota and creates test accounts and simulated orders. Omit `--live` for deterministic fixtures. The temporary web server uses port 3591. For a running local server with the same database, use `npm run eval -- http://127.0.0.1:3585 40`. The prepared launcher overrides connections only in its own process. The runner also needs local connection settings.
 
 ### Owner deployment checklist
+
+**Before deploying this build**, run `npm run db:migrate` once from a trusted machine with `MIGRATION_DATABASE_URL` pointing to the intended database. This includes [004_groups.sql](db/004_groups.sql). An existing seeded project needs no reseed. The bonus build has only been migrated locally. Keep the migration credential off the web host. No new service keys are needed. Verify the public HTTPS origin, microphone permissions and an invite in a second browser after deployment.
 
 1. Confirm the repository is public and was created after the unlock. Keep the dataset private unless publication is permitted.
 2. Configure the restricted runtime settings above. Leave `TWIGGY_FIXTURES` and `MIGRATION_DATABASE_URL` unset. Check hosted email confirmation and login with a test inbox.

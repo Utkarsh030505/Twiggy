@@ -119,6 +119,8 @@ export async function persist(
   limits: Limits,
 ) {
   await tx`delete from twiggy.cart_lines where owner_id=${owner}`;
+  if (!lines.size)
+    await tx`delete from twiggy.group_links where owner_id=${owner}`;
   if (lines.size)
     await tx`insert into twiggy.cart_lines ${tx([...lines].map(([dish_id, quantity]) => ({ owner_id: owner, dish_id, quantity })))}`;
   await tx`update twiggy.carts set revision=revision+1,constraints_json=${tx.json(limits)},
@@ -127,74 +129,80 @@ export async function persist(
 export function edit(owner: string, input: Edit) {
   return asOwner(owner, async (tx) => {
     const c = await context(tx, owner);
-    const {
-      operation: op = "add",
-      dish_id: id,
-      quantity,
-      previous_dish_id: old,
-      operation_id: key,
-    } = input;
-    if (key) {
-      const [receipt] =
-        await tx`select request=${tx.json(input)}::jsonb as same,result from twiggy.edit_receipts
-        where owner_id=${owner} and operation_id=${key}`;
-      if (receipt) {
-        requireRule(
-          receipt.same,
-          "CONFLICT",
-          "Operation ID already used for another edit.",
-        );
-        return cartOutput.parse(receipt.result);
-      }
-    }
-    requireRule(
-      input.expected_revision === undefined ||
-        input.expected_revision === c.row.revision,
-      "STALE",
-      "Read the latest cart first.",
-    );
-    requireRule(
-      (op === "swap") === !!old,
-      "INVALID",
-      "Provide previous_dish_id only for a swap.",
-    );
-    const lines = c.lines;
-    const current = lines.get(id) ?? 0;
-    if (op === "remove") {
-      requireRule(
-        !quantity && lines.delete(id),
-        "INVALID",
-        "Remove an existing line without a quantity.",
-      );
-    } else if (op === "swap") {
-      requireRule(
-        old && lines.has(old) && !current,
-        "INVALID",
-        "Swap an existing line for a new dish.",
-      );
-      lines.set(id, quantity ?? lines.get(old)!);
-      lines.delete(old);
-    } else {
-      const count = (op === "add" ? current : 0) + (quantity ?? 1);
-      requireRule(count <= 100, "QUANTITY", "Maximum 100 per dish.");
-      lines.set(id, count);
-    }
-    c.limits = lines.size ? narrow(c.limits, input.constraints ?? {}) : {};
-    c.row.revision++;
-    const cart = await buildCart(tx, c);
-    if (input.restaurant_id) {
-      const [match] =
-        await tx`select 1 from twiggy.dishes where id=${id} and restaurant_id=${input.restaurant_id}`;
-      requireRule(
-        match,
-        "MISMATCH",
-        "Dish does not belong to this restaurant.",
-      );
-    }
-    if (op !== "remove") validateCart(cart);
-    await persist(tx, owner, lines, c.limits);
-    if (key)
-      await tx`insert into twiggy.edit_receipts values (${owner},${key},${tx.json(input)},${tx.json(cart)})`;
-    return cart;
+    return editLocked(tx, owner, c, input);
   });
+}
+export async function editLocked(
+  tx: Tx,
+  owner: string,
+  c: Context,
+  input: Edit,
+) {
+  const {
+    operation: op = "add",
+    dish_id: id,
+    quantity,
+    previous_dish_id: old,
+    operation_id: key,
+  } = input;
+  if (key) {
+    const [receipt] =
+      await tx`select request=${tx.json(input)}::jsonb as same,result from twiggy.edit_receipts
+        where owner_id=${owner} and operation_id=${key}`;
+    if (receipt) {
+      requireRule(
+        receipt.same,
+        "CONFLICT",
+        "Operation ID already used for another edit.",
+      );
+      return cartOutput.parse(receipt.result);
+    }
+  }
+  requireRule(
+    input.expected_revision === undefined ||
+      input.expected_revision === c.row.revision,
+    "STALE",
+    "Read the latest cart first.",
+  );
+  requireRule(
+    (op === "swap") === !!old,
+    "INVALID",
+    "Provide previous_dish_id only for a swap.",
+  );
+  const lines = c.lines;
+  const current = lines.get(id) ?? 0;
+  if (op === "remove") {
+    requireRule(
+      !quantity && lines.delete(id),
+      "INVALID",
+      "Remove an existing line without a quantity.",
+    );
+  } else if (op === "swap") {
+    requireRule(
+      old && lines.has(old) && !current,
+      "INVALID",
+      "Swap an existing line for a new dish.",
+    );
+    lines.set(id, quantity ?? lines.get(old)!);
+    lines.delete(old);
+  } else {
+    const count = (op === "add" ? current : 0) + (quantity ?? 1);
+    requireRule(count <= 100, "QUANTITY", "Maximum 100 per dish.");
+    lines.set(id, count);
+  }
+  c.limits = lines.size ? narrow(c.limits, input.constraints ?? {}) : {};
+  c.row.revision++;
+  const cart = await buildCart(tx, c);
+  if (input.restaurant_id) {
+    const [match] =
+      await tx`select 1 from twiggy.dishes where id=${id} and restaurant_id=${input.restaurant_id}`;
+    requireRule(match, "MISMATCH", "Dish does not belong to this restaurant.");
+  }
+  if (op !== "remove") validateCart(cart);
+  if (op === "swap")
+    await tx`delete from twiggy.group_links where owner_id=${owner} and restaurant_id<>${cart.restaurant_id}`;
+  await persist(tx, owner, lines, c.limits);
+  if (key)
+    await tx`insert into twiggy.edit_receipts values (${owner},${key},${tx.json(input)},${tx.json(cart)})`;
+  return cart;
 }

@@ -4,6 +4,10 @@ Record user-visible changes, contract changes, safety decisions, migrations and 
 
 ## Unreleased · 27 December 2026
 
+- Added browser dictation and read-aloud controls, Hinglish commands and replies, and time-of-day meal suggestions.
+- Added expiring shared carts with guest menu access, revision checks and host-only approval. Apply migration 004 before deploying.
+- Fixed a single dish keyword matching an unrelated restaurant name. A dosa request now checks the dish or cuisine unless the full restaurant is named.
+
 - Completed the [40-case local evaluation](reports/phase4-local.json) with live Gemini. Recorded 34 passes and six failures. Added local evaluation and recovery scripts.
 - Recovered committed receipts across worker failures, tested conflicting decisions and isolated carts, and checked durable order outcomes after each evaluation turn.
 - Fixed a menu match that combined unrelated words across dish and restaurant names. Added unit and HTTP regression coverage.

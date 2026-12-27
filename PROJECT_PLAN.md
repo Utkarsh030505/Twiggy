@@ -4,7 +4,7 @@
 
 **Status · 27 December 2026.** All four phases are implemented locally. [Phase 4 testing](TESTING.md#phase-4-results) records 34 passes across all 40 live cases, six failures and a separate regression test for case 15. The owner will handle public deployment, hosted verification and submission. No push or deployment was made during Phase 4.
 
-All times are in India Standard Time. The exact organizer cutoff on 27 December remains unknown. Optional features remain deferred.
+All times are in India Standard Time. The exact organizer cutoff on 27 December remains unknown. The bonus build follows the scored run. See the [deployment checklist](README.md#owner-deployment-checklist) before publishing.
 
 ## What success looks like
 
@@ -27,7 +27,7 @@ All times are in India Standard Time. The exact organizer cutoff on 27 December 
 | M6 · 10 points | Reproducible evaluation with success, violations, calls, latency and cost | Run manifest and measured results in README |
 | Engineering · 10 points | Deployment, maintainable code, tests and documentation | Clean checkout verification and public links |
 
-The baseline chat must stream, show tool activity and update the cart. Finish G1 trace readability, G2 preference memory and G3 pushed tracking after the mandatory checks pass. Voice, Hinglish, group orders and contextual suggestions stay outside the scheduled work. Revisit them only after M1–M6 and G1–G3 pass and the submission is safe. No payment processing, real dispatch or unrelated features.
+The baseline chat must stream, show tool activity and update the cart. Finish G1 trace readability, G2 preference memory and G3 pushed tracking after the mandatory checks pass. The owner requested all four bonus features before deployment. The local build includes voice input and output, Hinglish, shared group orders and India-time suggestions. Preference memory and pushed tracking remain separate optional work. No payment processing, real dispatch or unrelated features.
 
 ## Technology stack
 

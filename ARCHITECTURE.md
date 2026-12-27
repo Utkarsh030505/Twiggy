@@ -2,11 +2,19 @@
 
 **Phase 4 update, 27 December 2026.** Genie uses LangGraph for TypeScript to manage Human-in-the-Loop (HITL) decisions. The human is the signed-in customer. Gemini interprets requests, LangGraph decides which step runs next, and commerce enforces the rules. See the [decision log](TRADEOFFS.md) for alternatives and risks.
 
+## Bonus ordering paths
+
+The microphone uses browser speech recognition with the en-IN locale. Results populate an editable draft. Speech synthesis reads the selected response on demand. Neither control submits feedback. Genie keeps original chat text, translates common Hinglish restrictions and commands before intent handling and localizes common replies. Approval still uses the pending graph stage. Meal prompts follow IST and use the read-only search path.
+
+A signed-in or demo host starts a group through `POST /api/group`. One random 32-byte invite per host is stored as a digest with restaurant and expiry. The raw key travels in the URL fragment and the guest sends it in a same-origin POST body. RLS permits a lookup by active digest. The handler locks the host cart and checks the digest and expiry again before a write. The guest schema accepts only a menu read or a dish ID with the observed revision. The shared commerce edit validates the resulting cart and invalidates older confirmations. Removing the last dish, switching restaurants or placing the order deletes the invite in the same transaction.
+
+The guest response includes filtered dish details and shared quantities. It excludes the host address, account identifiers, token, profile and checkout credentials. The open host drawer checks for updates every five seconds while an invite is active. Guests can refresh manually. The eight authenticated MCP tools are unchanged.
+
 ## Recovery and evaluation
 
 The workflow stores the conversation version, pending decision and latest order across turns. If a worker exits between a commerce commit and the next graph checkpoint, reopening the chat reads durable state after the session lease expires. With a pending confirmation, the latest owned receipt must match its hashed reference. Genie records the receipt with `updateState`, clears the spent decision and resumes tracking without repeating placement. Replayed feedback fails the version or interrupt check. Cart edits carry stable operation IDs for retries.
 
-Search checks all words of a query within one dish, restaurant or cuisine field. This prevents separate fields from jointly satisfying a dish request. The [local evaluation](TESTING.md#phase-4-results) checks persisted orders using the same scoped user as the chat. Browser fixtures replace only interpretation. External clients exercise Streamable HTTP separately.
+Search checks all words of a query within one dish or cuisine field, or matches a complete restaurant name. This prevents separate fields from jointly satisfying a dish request. The [local evaluation](TESTING.md#phase-4-results) checks persisted orders using the same scoped user as the chat. Browser fixtures replace only interpretation. External clients exercise Streamable HTTP separately.
 
 ## Implemented through Phase 4
 

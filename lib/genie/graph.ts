@@ -13,6 +13,7 @@ import { revokePreview, type previewOutput } from "../orders";
 import { editInput } from "../cart";
 import { narrow, type Limits } from "../menu";
 import { hash, ToolFailure, type Call, type EventSink } from "./tools";
+import { isHinglish, translateRequest, localReply } from "./hinglish";
 import { interpret } from "./intent";
 
 export const feedback = z.strictObject({
@@ -75,8 +76,11 @@ export function matchesQuery(
 ) {
   if (!query) return true;
   const words = query.toLowerCase().split(/\s+/);
-  return [dish, restaurant, cuisine].some((field) =>
-    words.every((word) => field.toLowerCase().includes(word)),
+  return (
+    restaurant.toLowerCase() === query.toLowerCase() ||
+    [dish, cuisine].some((field) =>
+      words.every((word) => field.toLowerCase().includes(word)),
+    )
   );
 }
 
@@ -87,8 +91,16 @@ export function workflow(owner: string, call: Call, send: EventSink) {
       async ({ input, pending, messages = [], lastOrder = "", calls = 0 }) => {
         let { text } = input;
         const next = [...messages.slice(-18), { who: "me" as const, text }];
+        const hinglish = isHinglish(text);
+        text = translateRequest(text);
         const reply = (message: string, decision: Decision | null = null) => ({
-          messages: [...next, { who: "genie" as const, text: message }],
+          messages: [
+            ...next,
+            {
+              who: "genie" as const,
+              text: hinglish ? localReply(message) : message,
+            },
+          ],
           pending: decision,
           lastOrder,
           calls,

@@ -6,6 +6,7 @@ import { required, closeDb } from "../lib/db";
 import { issueEvaluationToken, authenticateBearer } from "../lib/identity";
 import { evalProfile } from "../lib/profile";
 import { search } from "../lib/menu";
+import { hostGroup, guestGroup } from "../lib/groups";
 import { edit, view } from "../lib/cart";
 import { place, preview, order, revokePreview } from "../lib/orders";
 
@@ -72,6 +73,40 @@ run(async () => {
     );
     assert.deepEqual(await view(a), first);
     assert.equal((await view(b)).total, 0);
+    const invite = await hostGroup(a, "start");
+    assert(invite.key);
+    assert.equal((await hostGroup(b, "status")).active, false);
+    for (const [dish, code] of [
+      ["D0002", "DIET"],
+      ["D0010", "ALLERGEN"],
+      ["D0001", "BUDGET"],
+      ["D2114", "MIXED"],
+    ]) {
+      await assert.rejects(
+        guestGroup(invite.key, { dish, revision: first.revision }),
+        { code },
+      );
+    }
+    assert.deepEqual(await view(a), first);
+    const rotated = await hostGroup(a, "start");
+    assert(rotated.key);
+    await assert.rejects(guestGroup(invite.key), { code: "LINK" });
+    await admin`update twiggy.group_links set expires_at=now()-interval '1 second' where owner_id=${a}`;
+    await assert.rejects(guestGroup(rotated.key), { code: "LINK" });
+    const shared = await user({ budget: 1000 });
+    const initial = await edit(shared, { dish_id: "D0001" });
+    const link = await hostGroup(shared, "start");
+    assert(link.key);
+    const beforeAdd = await preview(shared, {});
+    await guestGroup(link.key, { dish: "D0001", revision: initial.revision });
+    await assert.rejects(place(shared, beforeAdd), {
+      code: "INVALID_CONFIRMATION",
+    });
+    await place(shared, await preview(shared, {}));
+    await assert.rejects(guestGroup(link.key), { code: "LINK" });
+    console.log(
+      "Group limits, rotation, expiry, stale preview and checkout revocation passed.",
+    );
     const old = await preview(a, {});
     await edit(a, {
       dish_id: "D2114",
