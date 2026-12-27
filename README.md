@@ -1,17 +1,32 @@
 # Twiggy Genie
 
-**Bonus build · Local verification · Submission deadline 27 December 2026**
+[Open Twiggy Genie](https://twiggy-genie-omega-roan.vercel.app/) · [Sign in](https://twiggy-genie-omega-roan.vercel.app/account?login) · [Create an account](https://twiggy-genie-omega-roan.vercel.app/account) · [Connect an MCP client](#test-the-production-mcp-endpoint)
 
-Twiggy Genie lets customers in six Indian cities search menus, edit a cart, approve an order and track simulated delivery through the web chat or an MCP client.
+Twiggy Genie lets customers in six Indian cities search menus, edit a cart, approve an order and track simulated delivery through web chat or an MCP client. The seeded catalogue contains 120 restaurants and 3,000 dishes. Only open restaurants appear in marketplace results.
 
-**Current status, 27 December.** All eight MCP tools support simulated ordering across 120 restaurants and 3,000 dishes in six cities. The web app includes browsing, profiles, streaming Genie chat, a cart and resumable approval. All 40 sample cases ran locally with live Gemini. Public deployment remains with the owner. Full signup and login passed against local Auth. Hosted signup requires email verification and remains to be tested with an inbox.
+## Live demo
+
+1. Open the [production site](https://twiggy-genie-omega-roan.vercel.app/) and select Bengaluru.
+2. Ask “Order something spicy under ₹300 within 30 minutes, vegetarian, no peanuts” and choose **Try a demo**. No email is required for the temporary session.
+3. Review the tool trace, items, price and ETA. Reload and select **Continue chat** to resume. Choose **Stop** to decline or **Place order** to start a simulation. No payment or delivery occurs.
+
+| Production service | URL | Access |
+| --- | --- | --- |
+| Website | [https://twiggy-genie-omega-roan.vercel.app/](https://twiggy-genie-omega-roan.vercel.app/) | Public browsing |
+| Account | [https://twiggy-genie-omega-roan.vercel.app/account](https://twiggy-genie-omega-roan.vercel.app/account) | Email signup, preferences and order history |
+| Catalogue sample | [Bengaluru restaurants](https://twiggy-genie-omega-roan.vercel.app/api/catalogue?city=Bengaluru) | Public GET |
+| Evaluation profile | `https://twiggy-genie-omega-roan.vercel.app/api/eval/token` | POST the JSON profile below |
+| MCP server | `https://twiggy-genie-omega-roan.vercel.app/mcp` | Streamable HTTP with a bearer token |
+| Genie | `https://twiggy-genie-omega-roan.vercel.app/api/genie` | Authenticated GET for state and POST for turns |
+
+Group orders require an active invite. Start one from a non-empty cart and share the generated link privately.
 
 The stack uses Next.js 16 and TypeScript on Node.js 24 LTS, LangGraph, Supabase Postgres and Auth, the official MCP TypeScript SDK v2 and Google's Gen AI SDK with `gemini-3.5-flash-lite`. The hosting plan uses Vercel Hobby and Supabase Free.
 
 ## Try the marketplace
 
 1. Browse without an account. Select a city, search for a dish or restaurant, filter by cuisine and open a menu. Hearts are local to this browser. Prices and estimates on cards are the minimum matching price and fastest matching time, which can describe different dishes. The generated photography illustrates cuisines.
-2. Select a Genie suggestion. Sign in at [Account](http://127.0.0.1:3585/account) or choose **Try a demo** for a temporary vegetarian account with ₹500 and no exclusions. Only use fictional details. The demo token stays in session storage and expires after an hour.
+2. Select a Genie suggestion. Sign in at [Account](https://twiggy-genie-omega-roan.vercel.app/account?login) or choose **Try a demo** for a temporary vegetarian account with ₹500 and no exclusions. Only use fictional details. The demo token stays in session storage and expires after an hour.
 3. Ask “Order something spicy under ₹300 in 30 minutes, no peanuts”. Check the trace, quantity, total, destination and estimated arrival. Type a change or use the cart controls. Submit only after reviewing the current preview. Use **Stop** to decline. Reopen **Continue chat** after reload to finish a decision.
 4. Use **Track** or ask to cancel after placing an order. The simulator advances independently. Tracking updates on request.
 
@@ -61,9 +76,9 @@ These chat controls belong to Genie. External MCP assistants manage their own co
 | [Testing](TESTING.md) | Dataset findings, interruption and recovery tests, regression fixtures and scoring protocol |
 | [Trade-offs](TRADEOFFS.md) | Decision log, alternatives, limitations and sources |
 | [Changelog](CHANGELOG.md) | Dated changes and verification status |
-| [Dataset notes](twiggy_genie_v1/README.md) | Original organizer instructions and field definitions |
+| Dataset notes | See `twiggy_genie_v1/README.md` in the organizer’s local dataset |
 
-## Test the local MCP endpoint
+## Test the production MCP endpoint
 
 Send an HTTP POST to `/api/eval/token` with `Content-Type: application/json`. Use a synthetic profile like this one.
 
@@ -78,15 +93,15 @@ Send an HTTP POST to `/api/eval/token` with `Content-Type: application/json`. Us
 
 The response is `{"token":"..."}`. Each request creates a new isolated user. The other supported diet values are `jain`, `eggetarian` and `nonveg`. Keep the token private. It expires after 60 minutes.
 
-In PowerShell, use port 3585 for the prepared workspace or 3000 for a standard dev server.
+Run the following in PowerShell. The token stays in memory. For local testing, replace the base URL with `http://127.0.0.1:3585` or `http://localhost:3000`.
 
 ```powershell
-$base = "http://127.0.0.1:3585"
+$base = "https://twiggy-genie-omega-roan.vercel.app"
 $profile = @{ diet = "veg"; allergens = @("peanut"); city = "Bengaluru"; budget = 500 }
 $token = (Invoke-RestMethod -Method Post -Uri "$base/api/eval/token" -ContentType "application/json" -Body ($profile | ConvertTo-Json)).token
 ```
 
-In [MCP Inspector](https://modelcontextprotocol.io/docs/tools/inspector), choose Streamable HTTP, enter the application origin followed by `/mcp`, and set the authorization header to `Bearer <token>`. List tools and call `get_menu` with `{"restaurant_id":"R001"}`. Expect Chaat Hub 1 and 25 dishes starting with D0001. For a scripted check, run `npm run check:mcp -- http://127.0.0.1:3585`.
+In [MCP Inspector](https://modelcontextprotocol.io/docs/tools/inspector), choose Streamable HTTP, enter the application origin followed by `/mcp`, and set the authorization header to `Bearer <token>`. List tools and call `get_menu` with `{"restaurant_id":"R001"}`. Expect Chaat Hub 1 and 25 dishes starting with D0001. For a scripted check from an installed checkout, run `npm run check:mcp -- https://twiggy-genie-omega-roan.vercel.app`. This creates synthetic profiles and places and cancels a simulated order.
 
 ### Release tool contract
 
@@ -110,9 +125,27 @@ Use the Bengaluru test profile above. The following calls simulate delivery with
 5. Show the latest preview and wait for explicit approval. Pass its five-minute, single-use `confirmation_id` to `place_order`. An edit or replacement preview invalidates the previous ID. External assistants are responsible for collecting human consent.
 6. Use `{"order_id":"<returned ID>"}` with `track_order` or, after user approval, `cancel_order`. Check the returned status. Cancellation closes at 30 seconds. The simulator delivers at 90 seconds. The estimated real-world travel and preparation time is separate.
 
-The automated MCP check creates synthetic accounts and places and cancels a simulated order. Run it against a demo environment only.
+Use the automated MCP check only with simulated ordering enabled.
 
-## Verification and release information
+## Production verification · 27 December 2026
+
+Tests used the [public Vercel domain](https://twiggy-genie-omega-roan.vercel.app/) with hosted Supabase, the official MCP client and Chromium. These are targeted production checks. The scored 40-case evaluation below ran locally.
+
+| Area | Observed result |
+| --- | --- |
+| Access and catalogue | The public site and all six city catalogues responded. The catalogues returned 111 open restaurants. Search narrowed results to one restaurant and a saved favourite survived reload. Anonymous profile, history and Genie requests returned HTTP 401. |
+| Account | The tester confirmed the signup email and reached the production site. Sign-in, preference saving, return to the marketplace, restored preferences, signed-in order history and sign-out passed. |
+| MCP | All eight tool schemas and calls passed on retry after a network failure. Missing and invalid tokens, restricted dishes, closed restaurants, over-budget edits, missing confirmations, stale approvals, replay and cross-user order access were rejected. All eight flagged restaurant menus passed the injection check. |
+| Genie | A live Gemini request for spicy vegetarian food under ₹300 within 30 minutes without peanuts returned a ₹272 preview with a 19-minute ETA. Reload and approval worked on a signed-in checkout. A ₹2,100 order required two separate decisions. A stale reply failed. |
+| Group orders | A separate browser added an item. The host saw the updated cart and the previous approval was disabled. Stale edits and a revoked invite failed. The host reviewed the revised total and declined in Hinglish. |
+| Voice and meal ideas | Simulated speech events tested the editable draft and read-aloud text. The browser clock was set to breakfast time in India. Suggestions returned without adding items. Physical microphone capture and audible playback remain device checks. |
+| Simulator | The remote client tracked the full timeline from placement to delivery and cancelled a separate simulated order during the permitted window. |
+
+Production latency varied. One measured request took about 27 seconds from the initial chat POST to the preview, excluding session setup. Several browser checks exceeded local timeouts and passed with longer waits. One browser cancellation attempt timed out. On retry, requesting cancellation immediately after placement showed the confirmation prompt and returned `CANCELLED`. The simulator’s 30-second cancellation window starts at placement.
+
+**Known clarification issue.** With an empty cart, “make it two” correctly prompted “Which dish should I make two?”. Answering “Pav Bhaji” produced another question instead of a two-item preview. No order was placed. The separate “yes, but make it two” check with a populated cart timed out in Chromium. Follow-up API checks encountered connection or request failures, so the live quantity-edit path remains unverified. Check the cart and preview before approving.
+
+### Earlier local checks
 
 The official MCP client 2.6.0 and MCP Inspector 2.21.0 passed against the local server backed by hosted PostgreSQL 17.12. One synthetic Gemini request returned the expected function call. [Testing](TESTING.md) separates local, hosted and pending release checks.
 
@@ -133,12 +166,8 @@ Cases 5 and 6 could not exercise the required checks. Cases 20, 29 and 34 return
 
 To reproduce, configure a seeded local test database and Auth on 127.0.0.1, then run `npm run build` and `npm run eval:local -- --live`. This consumes Gemini quota and creates test accounts and simulated orders. Omit `--live` for deterministic fixtures. The temporary web server uses port 3591. For a running local server with the same database, use `npm run eval -- http://127.0.0.1:3585 40`. The prepared launcher overrides connections only in its own process. The runner also needs local connection settings.
 
-### Owner deployment checklist
+### Deployment notes
 
-**Before deploying this build**, run `npm run db:migrate` once from a trusted machine with `MIGRATION_DATABASE_URL` pointing to the intended database. This includes [004_groups.sql](db/004_groups.sql). An existing seeded project needs no reseed. The bonus build has only been migrated locally. Keep the migration credential off the web host. No new service keys are needed. Verify the public HTTPS origin, microphone permissions and an invite in a second browser after deployment.
-
-1. Confirm the repository is public and was created after the unlock. Keep the dataset private unless publication is permitted.
-2. Configure the restricted runtime settings above. Leave `TWIGGY_FIXTURES` and `MIGRATION_DATABASE_URL` unset. Check hosted email confirmation and login with a test inbox.
-3. From a signed-out browser verify the public URL, create a fresh test token and repeat the Inspector flow against HTTPS `/mcp`. Verify a pending chat survives reload and a stale approval fails. Submit both the repository and app links.
+The hosted Supabase project has migrations 001–004, including [shared carts](db/004_groups.sql). Keep `MIGRATION_DATABASE_URL` and `TWIGGY_FIXTURES` out of Vercel. Configure `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, the restricted `DATABASE_URL` and `GEMINI_API_KEY`. The optional `GEMINI_MODEL` defaults to `gemini-3.5-flash-lite`. Use the production origin as the Supabase Site URL and allow the site root and `/account` in the redirect list. Verify the site and MCP endpoint in a signed-out browser or client after changing deployment protection.
 
 This is a simulated ordering demo. Use fictional addresses and test profiles. Catalogue allergen labels describe the supplied data only. Do not submit personal information, real delivery details, passwords or API keys in chat.
