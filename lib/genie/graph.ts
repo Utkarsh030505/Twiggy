@@ -46,11 +46,14 @@ export function approval(text: string, reason: Decision["reason"] = "approve") {
   const answer = text.trim().toLowerCase().replace(/[.!]$/, "");
   if (reason === "question") return false;
   if (["yes", "yes please", "approve", "confirm"].includes(answer)) return true;
-  return answer === {
-    amount: "confirm amount",
-    approve: "place order",
-    cancel: "confirm cancellation",
-  }[reason];
+  return (
+    answer ===
+    {
+      amount: "confirm amount",
+      approve: "place order",
+      cancel: "confirm cancellation",
+    }[reason]
+  );
 }
 function summary(p: z.infer<typeof previewOutput>): Decision {
   const amount = p.next_action === "ACKNOWLEDGE_AMOUNT";
@@ -87,8 +90,14 @@ export function workflow(owner: string, call: Call, send: EventSink) {
                 text,
               );
             const yes = !input.edit && approval(text, pending.reason);
-            if (pending.reason !== "question" && !yes && !input.edit &&
-                /^(place order|confirm amount|confirm cancellation)[.!]?$/i.test(text))
+            if (
+              pending.reason !== "question" &&
+              !yes &&
+              !input.edit &&
+              /^(place order|confirm amount|confirm cancellation)[.!]?$/i.test(
+                text,
+              )
+            )
               return ask(pending);
             if (pending.ref) {
               const id = await asOwner(owner, async (tx) => {
@@ -155,8 +164,15 @@ export function workflow(owner: string, call: Call, send: EventSink) {
           send({ cart });
           if (calls >= 4)
             return reply("Let’s start a fresh request. Your cart is saved.");
-          const p = await interpret(text, cart, send);
-          calls++;
+          const p = await interpret(
+            text,
+            cart,
+            (event) => {
+              if (event.modelRequest) calls++;
+              send(event);
+            },
+            4 - calls,
+          );
           if (p.action === "clarify")
             return clarify(p.question || "Which dish did you have in mind?");
           if (p.action === "track" || p.action === "cancel") {
@@ -360,7 +376,39 @@ export async function conversation(
       );
     }
   }
-  const { messages = [], pending, lastOrder } = state.values;
+  const { messages = [], pending } = state.values;
+  let { lastOrder } = state.values;
+  // Commerce may have committed before the worker saved the next checkpoint.
+  // Recover only a matching receipt. Reading a thread must never replay a write.
+  if (!input && !row.busy) {
+    const [latest] = await asOwner(
+      owner,
+      (tx) => tx`select id,confirmation_id
+      from twiggy.orders where owner_id=${owner} order by placed_at desc limit 1`,
+    );
+    if (
+      latest &&
+      latest.id !== lastOrder &&
+      (!pending?.ref || hash(latest.confirmation_id) === pending.ref)
+    ) {
+      lastOrder = latest.id;
+      if (pending?.ref) {
+        await graph.updateState(
+          config,
+          {
+            pending: null,
+            lastOrder,
+            messages: [
+              ...messages,
+              { who: "genie", text: "Order placed. I recovered your receipt." },
+            ],
+          },
+          "act",
+        );
+        state = await graph.getState(config);
+      }
+    }
+  }
   // Restore the latest status and cancellation eligibility when reopening the drawer.
   if (!input && lastOrder) {
     send({ order: await call("track_order", { order_id: lastOrder }) });
@@ -384,7 +432,7 @@ export async function conversation(
       conversation: row.id,
       version,
       interrupt: current(),
-      messages,
+      messages: state.values.messages ?? messages,
       decision,
       lastOrder,
     },

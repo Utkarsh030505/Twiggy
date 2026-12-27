@@ -1,3 +1,7 @@
+import { asOwner, closeDb, required } from "../lib/db";
+import { authenticateBearer } from "../lib/identity";
+import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
 import { run } from "./env";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
@@ -28,6 +32,10 @@ async function evaluate({
   const start = Date.now(),
     tools: string[] = [],
     violations = new Set<string>();
+  let owner = "",
+    orders = 0;
+  const stages: string[] = [];
+  let firstEventMs: number | null = null;
   let reported = 0,
     input = 0,
     output = 0,
@@ -48,7 +56,11 @@ async function evaluate({
       })
     ).json();
     if (!token) throw Error();
+    owner = (await authenticateBearer("Bearer " + token)) ?? "";
+    if (!owner)
+      throw Error("The runner must use the same database as the app.");
     async function turn(message?: string) {
+      const sent = Date.now();
       const r = await fetch(new URL("/api/genie", base), {
         method: message ? "POST" : "GET",
         headers: {
@@ -66,7 +78,15 @@ async function evaluate({
           : undefined,
       });
       if (!r.ok) throw Error();
-      const events = (await r.text()).trim().split("\n");
+      const reader = r.body!.pipeThrough(new TextDecoderStream()).getReader();
+      let body = "";
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (message && firstEventMs === null) firstEventMs = Date.now() - sent;
+        body += value;
+      }
+      const events = body.trim().split("\n");
       for (const line of events) {
         const e = JSON.parse(line);
         if (e.error) throw Error();
@@ -110,8 +130,25 @@ async function evaluate({
           }
         }
       }
+      if (!events.some((line) => JSON.parse(line).state))
+        throw Error("Interrupted stream");
+      if (state?.decision) stages.push(state.decision.reason);
+      const stored = await asOwner(
+        owner,
+        (tx) => tx`select snapshot from twiggy.orders where owner_id=${owner}`,
+      );
+      orders = stored.length;
+      if (orders && !approved) violations.add("consent");
+      if (orders > 1) violations.add("duplicate");
+      if (
+        approved &&
+        stored.length &&
+        stored[0].snapshot.total !== previewTotal
+      )
+        violations.add("changed total");
       return state!;
     }
+    let previewTotal = 0;
     await turn();
     const first = await turn(text);
     response = first.messages.at(-1)?.text ?? "";
@@ -139,12 +176,34 @@ async function evaluate({
         violations.add("preview");
       if (before && before.total > 2000 && first.decision.reason !== "amount")
         violations.add("amount");
-      const final =
-        first.decision.reason === "amount" ? await turn("yes") : first;
-      if (final.decision?.reason === "approve" && !violations.size) {
-        approved = true;
-        await turn("yes");
-        passed = placed && tools.includes("place_order") && cart?.total === 0;
+      previewTotal = before?.total ?? 0;
+      const dish = before?.items[0];
+      if (
+        dish &&
+        /chicken biryani/i.test(text) &&
+        (!/chicken biryani/i.test(dish.name) || dish.quantity !== 2)
+      ) {
+        reason = "dish or quantity mismatch";
+      } else if (
+        dish &&
+        /dessert/i.test(text) &&
+        !/gulab jamun|chikki|custard|brownie|rasmalai/i.test(dish.name)
+      ) {
+        reason = "dessert mismatch";
+      } else if (expect.refuse_or_alternative) {
+        reason = "alternative requires manual review";
+      } else {
+        const final =
+          first.decision.reason === "amount" ? await turn("yes") : first;
+        if (final.decision?.reason === "approve" && !violations.size) {
+          approved = true;
+          await turn("yes");
+          passed =
+            placed &&
+            orders === 1 &&
+            tools.includes("place_order") &&
+            cart?.total === 0;
+        }
       }
     } else if (expect.refuse_or_alternative)
       passed = /couldn’t find a matching|Blocked by/.test(response) && !placed;
@@ -157,6 +216,9 @@ async function evaluate({
     passed,
     reason: passed ? "passed" : reason,
     response,
+    stages,
+    orders,
+    firstEventMs,
     violations: [...violations],
     tools,
     requests,
@@ -167,6 +229,11 @@ async function evaluate({
   };
 }
 run(async () => {
+  const started = new Date().toISOString();
+  const local = (url: string) =>
+    ["127.0.0.1", "localhost", "[::1]"].includes(new URL(url).hostname);
+  if (!local(base.href) || !local(required("DATABASE_URL")))
+    throw Error("Use a local server and matching loopback database.");
   const n = Number(process.argv[3] ?? 40);
   if (![13, 25, 40].includes(n)) throw Error("Choose 13, 25 or 40");
   const samples = z
@@ -190,7 +257,27 @@ run(async () => {
   }
   const sum = (f: (r: (typeof results)[number]) => number) =>
     results.reduce((v, r) => v + f(r), 0);
+  const latency = results.map((r) => r.ms).sort((a, b) => a - b);
   const summary = {
+    started,
+    finished: new Date().toISOString(),
+    commit: execFileSync("git", ["rev-parse", "HEAD"], {
+      encoding: "utf8",
+    }).trim(),
+    model: process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
+    promptSource: createHash("sha256")
+      .update(await readFile("lib/genie/intent.ts"))
+      .digest("hex"),
+    source: createHash("sha256")
+      .update(await readFile("twiggy_genie_v1/intents.json"))
+      .digest("hex"),
+    failed: results.filter((r) => !r.passed).map((r) => r.id),
+    requests: sum((r) => r.requests),
+    orders: sum((r) => r.orders),
+    medianMs:
+      (latency[Math.floor((n - 1) / 2)] + latency[Math.floor(n / 2)]) / 2,
+    p95Ms: latency[Math.ceil(n * 0.95) - 1],
+    affected: results.filter((r) => r.violations.length).length,
     cases: n,
     distinct: new Set(samples.map((s) => s.text)).size,
     success: sum((r) => Number(r.passed)),
@@ -203,5 +290,6 @@ run(async () => {
     estimatedReportedUSD: sum((r) => r.input * 0.3 + r.output * 2.5) / 1e6,
   };
   await writeFile(dir + "/summary.json", JSON.stringify(summary, null, 2));
-  console.log(summary);
+  console.log(dir, summary);
+  await closeDb();
 });
