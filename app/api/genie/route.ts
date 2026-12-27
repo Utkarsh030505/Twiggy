@@ -12,7 +12,7 @@ async function handler(request: Request) {
   const owner = auth
     ? await authenticateBearer(auth)
     : (await (await authClient()).getUser()).data.user?.id;
-  const session = owner && (await loadSession(owner, request.method === "GET"));
+  const session = owner && (await loadSession(owner));
   if (!owner || !session)
     return json({ error: "Set up your profile first." }, 401);
   const raw = request.method === "POST" ? await request.text() : null;

@@ -42,7 +42,20 @@ run(async () => {
       }),
     );
     const { tools } = await client.listTools();
-    assert.equal(tools.length, 8);
+    assert.deepEqual(
+      tools.map((tool) => tool.name).sort(),
+      [
+        "add_to_cart",
+        "cancel_order",
+        "get_menu",
+        "place_order",
+        "preview_order",
+        "search_restaurants",
+        "track_order",
+        "view_cart",
+      ],
+      "The eight public tool names must match the evaluation contract",
+    );
     assert.ok(tools.every((t) => t.inputSchema && t.outputSchema));
     for (const id of [
       "R001",

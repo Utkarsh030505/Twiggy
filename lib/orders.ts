@@ -92,6 +92,7 @@ const seconds = [0, 15, 30, 60, 90];
 const status = z.enum([...milestones, "CANCELLED"]);
 export const orderOutput = z.object({
   order_id: z.uuid(),
+  restaurant_name: z.string(),
   status,
   total: z.int(),
   eta_minutes: z.int(),
@@ -126,9 +127,12 @@ type OrderRow = {
   observed: Date;
 };
 function result(row: OrderRow) {
-  const { total, items, eta_minutes } = snapshot.parse(row.snapshot);
+  const { restaurant_name, total, items, eta_minutes } = snapshot.parse(
+    row.snapshot,
+  );
   return orderOutput.parse({
     order_id: row.id,
+    restaurant_name,
     total,
     items,
     eta_minutes,
@@ -175,6 +179,22 @@ export function order(
       where owner_id=${uuidParam(tx, owner)} and id=${uuidParam(tx, id)}`;
     requireRule(row, "NOT_FOUND", "Order unavailable.");
     return result(row);
+  });
+}
+
+// Keep every in-flight delivery and the most recent receipts, even after reload.
+// Use a single owner-scoped read instead of one tracking request per order.
+export function trackingOrders(owner: string) {
+  return asOwner(owner, async (tx) => {
+    const id = uuidParam(tx, owner);
+    const rows = await tx<OrderRow[]>`
+      select id,snapshot,placed_at,cancelled_at,statement_timestamp() as observed
+      from twiggy.orders where owner_id=${id} and (
+        placed_at > statement_timestamp() - ${seconds.at(-1)!} * interval '1 second'
+        or id in (select id from twiggy.orders where owner_id=${id}
+          order by placed_at desc,id desc limit 8)
+      ) order by placed_at desc,id desc`;
+    return rows.map(result);
   });
 }
 

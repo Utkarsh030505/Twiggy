@@ -2,6 +2,16 @@
 
 **Plan v1.1 · Updated 27 December 2026.** The acceptance checks below apply to the [four project phases](PROJECT_PLAN.md). Results cover all four phases locally.
 
+## Cart checkout
+
+The drawer test checks status, conversation and composer bounds at 320, 390, 654 and 954 px. A simulated delivered response verifies dismissal without closing the drawer and persistence after a tab reload.
+
+The local production build passed 73 unit tests and 13 Playwright tests, plus type checking, lint and worker recovery. Run `npm run test:e2e -- cart-checkout` for the three checkout regressions.
+
+- At 390 px, place two consecutive orders from the drawer. Confirm two distinct receipts, an empty cart after each, tracking both orders before and after reload, cancellation of only the earlier receipt, separate dismissal and no requests to `/api/genie` between **Place order** and final confirmation.
+- At 752 px, use **Review order** for Delhi’s Dragon Express 9 (Jeera Rice, ₹341) and Royal Point 3 (Veg Manchurian, ₹231) while the first remains active.
+- Verify missing, rejected, wrong-owner and superseded references fail. Require the exact ₹2,100 acknowledgement and final confirmation. Two simultaneous submissions must produce one success and one conflict.
+
 ## Multi-turn clarifications
 
 On 27 December 2026 the local production build passed 73 unit tests and 10 Playwright browser/API tests. TypeScript, ESLint, checkpoint recovery, the reliability suite and the zero-delay latency control passed. The original live Gemini evaluation remains unchanged. No live inference or hosted deployment was used for this patch.

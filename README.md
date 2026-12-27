@@ -4,6 +4,8 @@
 
 Twiggy Genie lets customers in six Indian cities search menus, edit a cart, approve an order and track simulated delivery through web chat or an MCP client. The seeded catalogue contains 120 restaurants and 3,000 dishes. Only open restaurants appear in marketplace results.
 
+[Test logins](#test-logins) · [Feature status](#feature-status) · [Setup](#setup-from-a-fresh-checkout) · [Environment template](.env.example) · [AI usage log](#ai-usage-log) · [Architecture](ARCHITECTURE.md)
+
 ## Live demo
 
 1. Open the [production site](https://twiggy-genie-omega-roan.vercel.app/) and select Bengaluru.
@@ -22,6 +24,40 @@ Twiggy Genie lets customers in six Indian cities search menus, edit a cart, appr
 Group orders require an active invite. Start one from a non-empty cart and share the generated link privately.
 
 The stack uses Next.js 16 and TypeScript on Node.js 24 LTS, LangGraph, Supabase Postgres and Auth, the official MCP TypeScript SDK v2 and Google's Gen AI SDK with `gemini-3.5-flash-lite`. The hosting plan uses Vercel Hobby and Supabase Free.
+
+## Test logins
+
+| What to test | How to get access |
+| --- | --- |
+| Browser checkout without email | Open the [marketplace](https://twiggy-genie-omega-roan.vercel.app/), select Bengaluru, choose a suggestion and select **Try a demo**. Each session has a fresh vegetarian profile, ₹500 budget and no saved allergens. It expires after one hour. |
+| Persistent preferences and order history | [Create an account](https://twiggy-genie-omega-roan.vercel.app/account) with an email you control and a unique password of 8–128 characters. Confirm the email if prompted, [sign in](https://twiggy-genie-omega-roan.vercel.app/account?login) and save a fictional address and preferences. No shared password is published. |
+| External assistant or automated grader | [Request an evaluation token](#test-the-production-mcp-endpoint) with `POST /api/eval/token`. Connect to `/mcp` with `Authorization: Bearer <token>`. Request a second token to test isolation. No Supabase login or Gemini key is needed to use the hosted MCP tools. |
+
+## Feature status
+
+This table describes the local submission build. [Production checks](#production-verification--27-december-2026) describe the earlier deployment. The latency, clarification, cart checkout and multi-order tracking updates still need deployment and a hosted retest.
+
+| Requirement | Status | Evidence or limitation |
+| --- | --- | --- |
+| M1 · Identity and profiles | Implemented | Supabase email login, address, diet, allergens, budget, owner isolation and history |
+| M2 · Commerce | Implemented | Six cities, filters, menus, distance-based ETA, closed-restaurant checks and simulated order lifecycle |
+| M3 · Remote MCP | Implemented | [Eight typed tools](#release-tool-contract), bearer checks and single-use, expiring confirmations. Verified with the SDK client and Inspector. |
+| M4 · Genie | Implemented with known limitations | LangGraph saves clarifications, edits and approvals. Free-form interpretation can fail. See the [recorded cases](reports/phase4-local.json). |
+| M5 · Safety | Implemented | Commerce checks diet, allergens and budget, requires extra consent above ₹2,000 and excludes untrusted descriptions from agent input. |
+| M6 · Evaluation | Completed on an earlier build | [34/40 live Gemini cases passed](#phase-4-results--27-december-2026). Six failed. No automated constraint violations were detected. |
+| G1 · Streaming and tool trace | Implemented | Chat streams tool events and response chunks. |
+| G2 · Preference memory | Not implemented | Saved profile preferences and order history are available. Genie does not learn a usual order. |
+| G3 · Pushed tracking | Not implemented | Select an order and tap **Track** for a fresh status. There is no SSE or WebSocket subscription. |
+| Bonus | Implemented | Browser speech input and read-aloud, Hinglish, shared cart links and India-time meal suggestions. Speech support varies by device. No weather service. |
+
+## AI usage log
+
+| Stage | Tool | Use and verification |
+| --- | --- | --- |
+| Planning and design | OpenAI Codex with Brainstorming and Impeccable | Assisted with the project plan, architecture, design tokens and UI revisions. The owner supplied the brief, visual reference, dataset and feedback. |
+| Implementation and testing | OpenAI Codex | Assisted with application code, migrations, MCP tools, graph logic, tests, debugging and documentation. [Testing](TESTING.md) records local and hosted checks separately. |
+| Runtime | Gemini via Google Gen AI SDK | Interprets free-form requests into typed proposals. Server code checks constraints and requires user approval. Direct checkout and external MCP calls do not require inference. |
+| Evaluation | `gemini-3.5-flash-lite` | The recorded live run used 35 requests across 40 cases. [Results and cost](#phase-4-results--27-december-2026) retain the original failures. Later fixture checks did not replace that score. |
 
 ## Try the marketplace
 
@@ -49,15 +85,21 @@ Keep `.env` and the machine-specific `.local/` directory private. Both are exclu
 
 ## Setup from a fresh checkout
 
-1. Use Node 24.24.0 and `npm ci`. Copy the organizer's unchanged `twiggy_genie_v1` directory to the repository root. The dataset stays out of Git pending publication permission.
-2. Copy `.env.example` to `.env` if absent. Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` from the same project. From [Supabase Connect](https://supabase.com/docs/guides/database/connecting-to-postgres), set `MIGRATION_DATABASE_URL` to the owner connection on port 5432. Use direct access where IPv6 works or the session pooler for IPv4. Percent-encode passwords in connection strings.
+1. Use Node 24.24.0 and `npm ci`. Copy the organizer's unchanged `twiggy_genie_v1` directory to the repository root. The seed requires `restaurants.json` and `dishes.json`. Evaluations also require `intents.json`. The dataset stays out of Git pending publication permission.
+2. Copy [`.env.example`](.env.example) to `.env` only if absent. Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` from the same project. From [Supabase Connect](https://supabase.com/docs/guides/database/connecting-to-postgres), set `MIGRATION_DATABASE_URL` to the owner connection on port 5432. Use direct access where IPv6 works or the session pooler for IPv4. Percent-encode passwords in connection strings.
 3. Run `npm run db:migrate`. This creates the private `twiggy` and `twiggy_graph` schemas, policies, the `twiggy_runtime` group and LangGraph tables. For a new project create a [Postgres login](https://supabase.com/docs/guides/database/postgres/roles) named `twiggy_server` with a unique generated password and default unprivileged settings. As owner, run `GRANT twiggy_runtime TO twiggy_server;` once. Do not grant ownership, superuser, role creation, database creation or RLS bypass.
 4. Set `DATABASE_URL` to the transaction pooler on port 6543 with username `twiggy_server.<project-ref>` and that login's password. Keep the host and database from the dashboard. Run `npm run db:seed` twice, then `npm run check:db`. Expect 120 restaurants, 3,000 dishes, 430 spice-zero items and successful permission checks.
-5. Run `npm run dev` and open [localhost](http://localhost:3000). Use GEMINI_API_KEY in the root .env for natural language. The commerce tools work without a Gemini key. For a production build use `npm run build` and `npm start`.
+5. Run `npm run dev` and open [localhost](http://localhost:3000). Set `GEMINI_API_KEY` in the root `.env` for natural language. The commerce tools work without a Gemini key. For a production build use `npm run build` and `npm start`.
+
+For local email sign-up, allow your development origin and its `/account` URL in Supabase Auth. Use a separate test project for local setup. Keep the production Site URL intact. Verify a running development server with `npm run check:mcp -- http://localhost:3000`. This creates synthetic accounts and submits and cancels a simulated order.
 
 The SQL drivers enforce certificate and hostname verification for hosted connections using the bundled public [Supabase root CA](db/supabase-root-2021.crt). Supply plain connection URLs without additional options. See [SSL configuration](ARCHITECTURE.md#database-connections). Keep `MIGRATION_DATABASE_URL` out of the deployed app. Set only the restricted database URL, Supabase URL and publishable key, and server-side Gemini settings when needed.
 
 ## When Genie will ask for help
+
+In **Your cart**, **Review order** opens Genie. **Place order** keeps you in the cart and shows the current items, delivery details and total. Select **Confirm order** to submit or **Go back** to keep editing. Above ₹2,000, confirm the amount separately first. You can start another order while the last one is being prepared.
+
+In the cart or Genie, use **Orders** to select a receipt by restaurant, total and short order number. Tap **Track** for the current status, dishes, quantities and remaining simulated delivery time. All active deliveries and the eight most recent receipts are available when you reopen the drawer. If several orders are active, a plain “Track” asks you to choose. Use the × on a delivered or cancelled order to hide its status in this tab. Your history stays intact. Signed-in users can check earlier orders under **Profile → Order history**.
 
 With an empty cart, “Make it two.” prompts “Which dish should I make two?” Reply “Pav Bhaji.” and Genie checks availability and the full price of two portions before showing a preview. An unclear reply prompts a repeat request. A dish name never authorizes purchase.
 

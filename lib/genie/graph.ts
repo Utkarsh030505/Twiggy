@@ -9,7 +9,7 @@ import {
 import { z } from "zod";
 import { createCheckpointer } from "../checkpoints";
 import { asOwner, uuidParam } from "../db";
-import { revokePreview, type previewOutput } from "../orders";
+import { revokePreview, trackingOrders, type previewOutput } from "../orders";
 import { editInput } from "../cart";
 import { narrow, type Limits } from "../menu";
 import { hash, ToolFailure, type Call, type EventSink } from "./tools";
@@ -22,14 +22,20 @@ import {
   type Plan,
 } from "./intent";
 
-export const feedback = z.strictObject({
-  text: z.string().trim().min(1).max(500),
-  reply: z.uuid(),
-  version: z.int().nonnegative(),
-  conversation: z.uuid(),
-  interrupt: z.string().nullable(),
-  edit: editInput.optional(),
-});
+export const feedback = z
+  .strictObject({
+    text: z.string().trim().min(1).max(500),
+    reply: z.uuid(),
+    version: z.int().nonnegative(),
+    conversation: z.uuid(),
+    interrupt: z.string().nullable(),
+    edit: editInput.optional(),
+    order_id: z.uuid().optional(),
+  })
+  .refine(
+    (i) =>
+      !i.order_id || (!i.edit && ["Track", "Cancel order"].includes(i.text)),
+  );
 type Input = z.infer<typeof feedback>;
 type Decision = {
   reason: "question" | "amount" | "approve" | "cancel";
@@ -42,6 +48,7 @@ type Decision = {
   missing?: "dish" | "quantity";
   plan?: Plan;
   milder?: boolean;
+  cancelId?: string;
 };
 type Message = { who: "me" | "genie"; text: string };
 const State = new StateSchema({
@@ -99,11 +106,16 @@ function workflow(
   send: EventSink,
   budget: number,
   previewId: string | null,
+  latestOrder: string | null,
 ) {
   const graph = new StateGraph(State)
     .addNode(
       "act",
       async ({ input, pending, messages = [], lastOrder = "", calls = 0 }) => {
+        // An order can also be placed from the cart or another MCP client.
+        // Never transfer a pending cancellation to a newer receipt.
+        const changedOrder = latestOrder && latestOrder !== lastOrder;
+        lastOrder = latestOrder ?? lastOrder;
         let { text } = input;
         const next = [...messages.slice(-18), { who: "me" as const, text }];
         const hinglish = isHinglish(text);
@@ -176,7 +188,13 @@ function workflow(
             }
             if (reject) return reply("Stopped. Your cart is unchanged.");
             if (pending.reason === "cancel" && yes) {
-              const o = await call("cancel_order", { order_id: lastOrder });
+              if (!pending.cancelId && changedOrder)
+                return reply(
+                  "Your latest order changed. Please check it before cancelling.",
+                );
+              const o = await call("cancel_order", {
+                order_id: pending.cancelId ?? lastOrder,
+              });
               send({ order: o });
               return reply(
                 o.status === "CANCELLED"
@@ -279,17 +297,52 @@ function workflow(
           if (p.action === "track" || p.action === "cancel") {
             if (!lastOrder)
               return reply("There’s no order to track in this chat.");
-            const order = await call("track_order", { order_id: lastOrder });
+            let target = input.order_id;
+            if (!target) {
+              const active = (await trackingOrders(owner)).filter(
+                (o) => o.remaining_seconds > 0,
+              );
+              if (active.length > 1) {
+                if (/\b(first|oldest)\b/i.test(text))
+                  target = active.at(-1)?.order_id;
+                else if (/\b(latest|newest|last)\b/i.test(text))
+                  target = active[0].order_id;
+                else
+                  return clarify(
+                    "Which order do you mean? Choose the order above and tap " +
+                      (p.action === "cancel" ? "Cancel" : "Track") +
+                      ".",
+                  );
+              } else target = active[0]?.order_id ?? lastOrder;
+            }
+            const order = await call("track_order", { order_id: target });
             send({ order });
+            const label =
+              order.restaurant_name +
+              " · #" +
+              order.order_id.slice(0, 6).toUpperCase();
+            const dishes = order.items
+              .map((i) => i.quantity + " × " + i.name)
+              .join(", ");
+            const details = label + "\n" + dishes + " · ₹" + order.total;
             if (p.action === "cancel" && order.can_cancel)
               return ask({
                 reason: "cancel",
-                question: `Cancel your ₹${order.total} order for ${order.items.map((i) => i.name).join(", ")}?`,
+                cancelId: order.order_id,
+                question: "Cancel this order?\n" + details,
               });
+            const progress = order.remaining_seconds
+              ? " · Simulated delivery in " + order.remaining_seconds + " sec"
+              : "";
             return reply(
               "Your order is " +
                 order.status.replaceAll("_", " ").toLowerCase() +
-                ".",
+                ".\n" +
+                details +
+                progress +
+                (p.action === "cancel"
+                  ? "\nThis order can’t be cancelled."
+                  : ""),
             );
           }
           if (p.action === "checkout") return await review();
@@ -469,23 +522,19 @@ type Session = {
 
 // Only server-side callers supply the authenticated owner. This snapshot never
 // enters checkpoint state or the browser. Tool writes revalidate live data.
-export function loadSession(owner: string, restoring: boolean) {
+export function loadSession(owner: string) {
   return asOwner(owner, async (tx) => {
     const id = uuidParam(tx, owner);
     const read = () => tx<Session[]>`
       select s.owner_id,s.id,s.thread_id,s.version,coalesce(s.busy_until>now(),false) busy,
         p.budget_paise/100 budget,c.preview_id,
-        ${restoring ? tx`o.id as latest,o.confirmation_id as confirmation` : tx`null as latest,null as confirmation`}
+        o.id as latest,o.confirmation_id as confirmation
       from twiggy.sessions s join twiggy.profiles p using(owner_id)
       join twiggy.carts c using(owner_id)
-      ${
-        restoring
-          ? tx`left join lateral (
+      left join lateral (
         select id,confirmation_id from twiggy.orders where owner_id=s.owner_id
         order by placed_at desc limit 1
-      ) o on true`
-          : tx``
-      }
+      ) o on true
       where s.owner_id=${id}`;
     const [existing] = await read();
     if (existing) return existing;
@@ -502,10 +551,17 @@ export async function conversation(
   send: EventSink,
   session?: Session,
 ) {
-  const row = session ?? (await loadSession(owner, !input));
+  const row = session ?? (await loadSession(owner));
   if (!row || row.owner_id !== owner) throw Error("STALE");
   const config = { configurable: { thread_id: String(row.thread_id) } };
-  const graph = workflow(owner, call, send, row.budget, row.preview_id);
+  const graph = workflow(
+    owner,
+    call,
+    send,
+    row.budget,
+    row.preview_id,
+    row.latest,
+  );
   let state = await graph.getState(config);
   const current = () => state.tasks.flatMap((t) => t.interrupts)[0]?.id ?? null;
   let version = Number(row.version);
@@ -577,8 +633,10 @@ export async function conversation(
     }
   }
   // Restore the latest status and cancellation eligibility when reopening the drawer.
+  if (!input && row.latest) lastOrder = row.latest;
   if (!input && lastOrder) {
-    send({ order: await call("track_order", { order_id: lastOrder }) });
+    const [order, ...others] = await trackingOrders(owner);
+    if (order) send({ order, others });
   }
   if (input && messages.length) {
     const text = messages.at(-1).text;
@@ -586,7 +644,11 @@ export async function conversation(
       send({ delta: chunk });
   }
   const decision =
-    current() && pending
+    current() &&
+    pending &&
+    (!pending.ref ||
+      (row.preview_id && hash(row.preview_id) === pending.ref) ||
+      input)
       ? {
           reason: pending.reason,
           question: pending.question,

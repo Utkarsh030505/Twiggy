@@ -34,7 +34,7 @@ test("two accounts keep independent preferences across reload and login", async 
   await page.screenshot({ path: "test-results/mobile.png" });
   await fillAccount(first, "Create account");
   await page.getByLabel("City").selectOption("Bengaluru");
-  await page.getByLabel("Demo delivery address").fill("Sample Lane 11");
+  await page.getByLabel("Delivery address").fill("Sample Lane 11");
   await page.getByText("Jain", { exact: true }).click();
   await page.getByText("Peanut", { exact: true }).click();
   const save = page.getByRole("button", { name: "Save preferences" });
@@ -43,7 +43,7 @@ test("two accounts keep independent preferences across reload and login", async 
   }), { times: 1 });
   await save.click();
   await expect(page.locator("form [role=alert]")).toHaveText("Save failed");
-  await expect(page.getByLabel("Demo delivery address")).toHaveValue("Sample Lane 11");
+  await expect(page.getByLabel("Delivery address")).toHaveValue("Sample Lane 11");
   await save.click();
   await expect(page).toHaveURL("/");
   await page.locator(".restaurant").filter({hasText: "Chaat Hub 1"}).first().click();
@@ -66,13 +66,13 @@ test("two accounts keep independent preferences across reload and login", async 
   await logout();
   await page.getByRole("button", { name: "Create account" }).click();
   await fillAccount(second, "Create account");
-  await expect(page.getByLabel("Demo delivery address")).toHaveValue("");
+  await expect(page.getByLabel("Delivery address")).toHaveValue("");
   await expect(page.getByLabel("Peanut")).not.toBeChecked();
   await history.click();
   await expect(page.getByText("No orders yet")).toBeVisible();
   await logout();
   await fillAccount(first, "Sign in");
-  await expect(page.getByLabel("Demo delivery address")).toHaveValue(
+  await expect(page.getByLabel("Delivery address")).toHaveValue(
     "Sample Lane 11",
   );
   await expect(page.getByLabel("Jain")).toBeChecked();

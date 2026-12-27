@@ -44,6 +44,7 @@ const orderStages = {
 } as const;
 
 type OrderSummary = {
+  restaurant_name: string;
   order_id: string;
   status: keyof typeof orderStages;
   can_cancel: boolean;
@@ -51,30 +52,51 @@ type OrderSummary = {
   total: number;
 };
 
-function RecentOrder({ order, busy, send }: {
-  order?: OrderSummary;
+function RecentOrder({ orders, order, busy, send, select, dismiss }: {
+  orders: OrderSummary[];
+  order: OrderSummary;
   busy: boolean;
-  send: (text: string) => void;
+  select: (id: string) => void;
+  dismiss: (id: string) => void;
+  send: (text: string, id: string) => void;
 }) {
-  const [title, Icon] = order ? orderStages[order.status] : ["Last order", ShoppingBag];
-  const finished = order?.status === "CANCELLED" || order?.status === "DELIVERED";
-  const count = order?.items.reduce((n, item) => n + item.quantity, 0);
+  const [title, Icon] = orderStages[order.status];
+  const finished = order.status === "CANCELLED" || order.status === "DELIVERED";
+  const count = order.items.reduce((n, item) => n + item.quantity, 0);
   return (
-    <section className="recentOrder" aria-label="Last order">
+    <section className="recentOrder" aria-label="Order tracking">
+      {orders.length > 1 && (
+        <label className="orderPicker">
+          <span>Orders ({orders.length})</span>
+          <select aria-label="Choose order" disabled={busy} value={order.order_id}
+            onChange={e => select(e.target.value)}>
+            {orders.map(o => (
+              <option key={o.order_id} value={o.order_id}>
+                {o.restaurant_name} · ₹{o.total} · #{o.order_id.slice(0, 6).toUpperCase()}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <div className="orderSummary" role="status">
         <span className="orderIcon"><Icon size={23} aria-hidden="true" /></span>
         <div>
           <h3>{title}</h3>
-          {order && <p>{count} {count === 1 ? "item" : "items"} · ₹{order.total}</p>}
+          <p>{orders.length === 1 && order.restaurant_name + " · "}{count} {count === 1 ? "item" : "items"} · ₹{order.total}</p>
         </div>
       </div>
-      {!finished && (
+      {finished ? (
+        <button className="dismissOrder" aria-label="Dismiss order status"
+          onClick={() => dismiss(order.order_id)}>
+          <X size={18} aria-hidden="true" />
+        </button>
+      ) : (
         <div className="orderActions">
-          <button disabled={busy} onClick={() => send("Track")}>
-            <MapPinned size={17} aria-hidden="true" /> Track order
+          <button aria-label="Track order" disabled={busy} onClick={() => send("Track",order.order_id)}>
+            <MapPinned size={17} aria-hidden="true" /> <span>Track<span> order</span></span>
           </button>
-          {order?.can_cancel && (
-            <button disabled={busy} onClick={() => send("Cancel order")}>Cancel order</button>
+          {order.can_cancel && (
+            <button aria-label="Cancel order" disabled={busy} onClick={() => send("Cancel order",order.order_id)}><span>Cancel<span> order</span></span></button>
           )}
         </div>
       )}
@@ -104,7 +126,15 @@ type Edit = {
   quantity?: number;
   expected_revision?: number;
 };
-type Job = { text: string; edit?: Edit };
+type CartReview = {
+  ref: string;
+  amount: boolean;
+  expires: string;
+  revision: number;
+  address: string;
+  city: string;
+};
+type Job = { text: string; edit?: Edit; order_id?: string };
 const pictures: Record<string, number[]> = {
   "South Indian": [0, 5],
   "North Indian": [1, 6, 10, 11],
@@ -171,7 +201,17 @@ export default function Market() {
     [draft, setDraft] = useState(""),
     [busy, setBusy] = useState(false),
     [issue, setIssue] = useState(""),
-    [order, setOrder] = useState<OrderSummary>();
+    [orders, setOrders] = useState<OrderSummary[]>([]),
+    [selectedOrder, selectOrder] = useState("");
+  const [dismissedOrders, setDismissedOrders] = useState<string[]>([]);
+  const rememberOrder = useCallback((order: OrderSummary) => {
+    setOrders(list => list.some(o => o.order_id === order.order_id)
+      ? list.map(o => o.order_id === order.order_id ? order : o)
+      : [order, ...list]);
+    selectOrder(order.order_id);
+  }, []);
+  const [review, setReview] = useState<CartReview>();
+  const [checking, setChecking] = useState(false);
   const sheet = useRef<HTMLDialogElement>(null),
     scroll = useRef<HTMLDivElement>(null),
     feed = useRef<HTMLDivElement>(null);
@@ -180,10 +220,12 @@ export default function Market() {
   const run = useCallback(
     async (job?: Job, bearer = "", state = empty): Promise<Chat> => {
       setBusy(true);
+      setReview(undefined);
       setIssue("");
       setTools([]);
       setDraft("");
       let latest = state;
+      let edited = false;
       try {
         const res = await fetch("/api/genie", {
           method: job ? "POST" : "GET",
@@ -207,6 +249,8 @@ export default function Market() {
             setToken("");
             setProfile(null);
             setChat(empty);
+            setOrders([]);
+            selectOrder("");
             setCart(undefined);
             setPanel("access");
           }
@@ -225,8 +269,12 @@ export default function Market() {
           for (const line of lines) {
             const e = JSON.parse(line);
             if (e.error) throw Error(e.error);
-            if (e.cart) setCart(e.cart);
-            if (e.order) setOrder(e.order);
+            if (e.cart) {
+              setCart(e.cart);
+              edited = true;
+            }
+            if (e.others) setOrders([e.order, ...e.others]);
+            else if (e.order) rememberOrder(e.order);
             if (e.tool && job) setTools((prev) => [...prev, e.tool]);
             if (e.delta) {
               setDraft((prev) => prev + e.delta);
@@ -234,6 +282,9 @@ export default function Market() {
             if (e.state) {
               latest = e.state;
               setChat(latest);
+              if (job?.edit && !edited) {
+                setIssue(latest.messages.at(-1)?.text || "Couldn’t update your cart.");
+              }
               setDraft("");
             }
           }
@@ -246,7 +297,7 @@ export default function Market() {
         setBusy(false);
       }
     },
-    [],
+    [rememberOrder],
   );
   useEffect(() => {
     let live = true;
@@ -254,6 +305,7 @@ export default function Market() {
       const r = await fetch("/api/profile");
       const account = r.ok ? await r.json() : null;
       if (!live) return;
+      setDismissedOrders(JSON.parse(sessionStorage.getItem("dismissedOrders") || "[]"));
       setFavorites(JSON.parse(localStorage.getItem("saved") || "[]"));
       const demo =
         !account && JSON.parse(sessionStorage.getItem("demo") || "null");
@@ -308,7 +360,26 @@ export default function Market() {
   }, [panel]);
   useEffect(() => {
     if (feed.current) feed.current.scrollTop = feed.current.scrollHeight;
-  }, [chat, draft, panel, tools]);
+  }, [chat, draft, panel, tools, busy, orders]);
+  useEffect(() => {
+    const log = feed.current;
+    if (!log) return;
+    // Keep the newest reply in view across wrapping and keyboard resizing,
+    // without pulling readers away from messages they scrolled back to.
+    let follow = true;
+    const remember = () => {
+      follow = log.scrollHeight - log.scrollTop - log.clientHeight < 8;
+    };
+    const observer = new ResizeObserver(() => {
+      if (follow) log.scrollTop = log.scrollHeight;
+    });
+    observer.observe(log);
+    log.addEventListener("scroll", remember);
+    return () => {
+      observer.disconnect();
+      log.removeEventListener("scroll", remember);
+    };
+  }, [panel]);
   function open(job?: Job, mode = "chat") {
     if (!ready || busy) return;
     if (!profile) {
@@ -348,7 +419,7 @@ export default function Market() {
       sessionStorage.setItem("demo", JSON.stringify({ profile: p, token: t }));
       setProfile(p);
       setToken(t);
-      setPanel("chat");
+      setPanel(queued.current?.edit ? "cart" : "chat");
       const state = await run(undefined, t);
       if (queued.current && state.conversation) {
         setQuestion("");
@@ -357,6 +428,41 @@ export default function Market() {
       queued.current = null;
     } catch {
       setIssue("Demo unavailable. Please try again.");
+      setBusy(false);
+    }
+  }
+  async function checkout(action: "preview" | "amount" | "place" | "stop") {
+    if (busy || !cart || (action !== "preview" && !review)) return;
+    setBusy(true);
+    setChecking(true);
+    setIssue("");
+    try {
+      const response = await fetch("/api/checkout", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? {Authorization: "Bearer " + token} : {}),
+        },
+        body: JSON.stringify({
+          action,
+          ref: action === "preview" ? undefined : review?.ref,
+          total: action === "amount" ? cart.total : undefined,
+        }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw Error(result.error);
+      setReview(result.review);
+      if (result.cart) setCart(result.cart);
+      if (result.order) {
+        rememberOrder(result.order);
+        setChat(previous => ({...previous, lastOrder: result.order.order_id, decision: null}));
+        if (scroll.current) scroll.current.scrollTop = 0;
+      }
+    } catch (error) {
+      setReview(undefined);
+      setIssue(error instanceof Error && !(error instanceof TypeError) ? error.message : "Check your order history before trying again.");
+    } finally {
+      setChecking(false);
       setBusy(false);
     }
   }
@@ -432,6 +538,24 @@ export default function Market() {
         categories.indexOf(a.cuisine) - categories.indexOf(b.cuisine),
     );
   const decision = chat.decision;
+  const currentReview = review && review.revision === cart?.revision ? review : undefined;
+  const visibleOrders = orders.filter(o => !dismissedOrders.includes(o.order_id));
+  const currentOrder = visibleOrders.find(o => o.order_id === selectedOrder) ?? visibleOrders[0];
+  const recentOrder = currentOrder && (
+    <RecentOrder
+      orders={visibleOrders}
+      order={currentOrder}
+      select={selectOrder}
+      dismiss={(id) => {
+        const hidden = [...dismissedOrders,id];
+        setDismissedOrders(hidden);
+        sessionStorage.setItem("dismissedOrders", JSON.stringify(hidden));
+        sheet.current?.querySelector<HTMLElement>(panel === "chat" ? ".reply input" : ".head button")?.focus();
+      }}
+      busy={busy}
+      send={(text,order_id) => open({text,order_id})}
+    />
+  );
   const disabled = busy || !chat.conversation;
   return (
     <div className="market">
@@ -651,7 +775,7 @@ export default function Market() {
           if (e.target === sheet.current) setPanel("");
         }}
       >
-        <div className="drawer" ref={scroll}>
+        <div className={panel === "chat" ? "drawer chatDrawer" : "drawer"} ref={scroll}>
           <div className="row head">
             <h2 id="sheetTitle">
               {panel === "menu"
@@ -784,8 +908,9 @@ export default function Market() {
             ))}
           {["chat", "cart"].includes(panel) && (
             <>
+              {panel === "chat" && recentOrder}
               {panel === "chat" && (
-                <div className="feed" ref={feed} aria-live="polite">
+                <div className="feed" ref={feed} role="log" aria-label="Conversation with Genie" aria-live="polite">
                   {!chat.messages.length && !busy && (
                     <p>
                       Tell me what you’d like, your budget and anything to
@@ -798,20 +923,18 @@ export default function Market() {
                     </p>
                   ))}
                   {busy && <p>{draft || "Checking…"}</p>}
+                  {!busy && chat.messages.at(-1)?.who === "genie" && (
+                    <ReadReply key={chat.version} text={chat.messages.at(-1)!.text} />
+                  )}
+                  {tools.length > 0 && (
+                    <small className="trace">{tools.map(word).join(" → ")}</small>
+                  )}
                 </div>
               )}
-              {panel==="chat"&&!busy&&chat.messages.at(-1)?.who==="genie"&&<ReadReply key={chat.version} text={chat.messages.at(-1)!.text}/>}
-              {tools.length > 0 && (
-                <small className="trace">{tools.map(word).join(" → ")}</small>
-              )}
-              {chat.lastOrder && (
-                <RecentOrder
-                  order={order?.order_id === chat.lastOrder ? order : undefined}
-                  busy={busy}
-                  send={send}
-                />
-              )}
+              {panel === "cart" && !count && recentOrder}
+              {panel === "cart" && issue && <p role="alert">{issue}</p>}
               {cart && count > 0 ? (
+                <div className={panel === "chat" ? "chatBasket" : undefined}>
                 <section className="basket">
                   <h3>{cart.restaurant_name}</h3>
                   {cart.items.map((i) => (
@@ -848,12 +971,14 @@ export default function Market() {
                     {cart.eta_minutes} min
                   </div>
                   <p>
-                    {profile?.address} · {profile?.city}
+                    {token ? "City centre" : currentReview?.address ?? profile?.address} · {currentReview?.city ?? profile?.city}
                   </p>
                   {cart.issues.length > 0 && (
                     <p role="alert">{cart.issues.join(", ")}</p>
                   )}
                 </section>
+                <GroupControls token={token} update={setCart} busy={busy} revision={cart.revision}/>
+                </div>
               ) : (
                 panel === "cart" && (
                   <div className="emptyCart">
@@ -863,7 +988,6 @@ export default function Market() {
                   </div>
                 )
               )}
-              {cart&&count>0&&<GroupControls token={token} update={setCart} busy={busy} revision={cart.revision}/>}
               {decision && panel === "chat" && (
                 <>
                   {decision.revision !== undefined && decision.revision !== cart?.revision ? (
@@ -902,17 +1026,38 @@ export default function Market() {
                   </div>
                 </>
               )}
-              {panel === "cart" && (
-                <button
-                  className="action"
-                  disabled={disabled}
-                  onClick={() =>
-                    decision || !count ? open() : send("Checkout")
-                  }
-                >
-                  {decision || !count ? <><Sparkles size={18} aria-hidden="true" /> Open Genie</> : "Review order"}
+              {panel === "cart" && (count ? (
+                <>
+                  <section className="checkout" aria-label="Cart checkout" aria-busy={checking}>
+                    {checking && <p role="status">Checking your order…</p>}
+                    {currentReview ? (
+                      <>
+                        <p role="status">
+                          {currentReview.amount
+                            ? "This order exceeds ₹2,000. Confirm the amount before placing it."
+                            : "Place this order from " + cart?.restaurant_name + " for ₹" + cart?.total + "?"}
+                        </p>
+                        <div className="actions">
+                          <button className="outline" disabled={busy} onClick={() => checkout("stop")}>Go back</button>
+                          <button className="action" disabled={busy} onClick={() => checkout(currentReview.amount ? "amount" : "place")}>
+                            {currentReview.amount ? "Confirm amount" : "Confirm order"}
+                          </button>
+                        </div>
+                      </>
+                    ) : (
+                      <div className="actions">
+                        <button className="outline" disabled={disabled} onClick={() => send("Checkout")}>Review order</button>
+                        <button className="action" disabled={busy || !!cart?.issues.length} onClick={() => checkout("preview")}>Place order</button>
+                      </div>
+                    )}
+                  </section>
+                  {recentOrder}
+                </>
+              ) : (
+                <button className="action" disabled={disabled} onClick={() => open()}>
+                  <Sparkles size={18} aria-hidden="true" /> Open Genie
                 </button>
-              )}
+              ))}
               {panel === "chat" && (
                 <form
                   className="ask reply"
@@ -942,7 +1087,7 @@ export default function Market() {
               )}
             </>
           )}
-          {issue && <p role="alert">{issue}</p>}
+          {panel !== "cart" && issue && <p role="alert">{issue}</p>}
         </div>
       </dialog>
     </div>

@@ -4,6 +4,10 @@ Record user-visible changes, contract changes, safety decisions, migrations and 
 
 ## Unreleased · 27 December 2026
 
+- Moved order tracking above the Genie conversation. Delivered and cancelled orders can be dismissed in either drawer without changing order history.
+
+- Renamed the profile field to **Delivery address**. Added direct cart confirmation alongside Genie review, surfaced edit failures in the cart and moved previous-order controls below the new checkout. Both paths support tracking multiple orders. Tracking replies now identify the restaurant, short receipt number, dish quantities, total and remaining simulation time.
+
 - Fixed the repeated dish question after “Make it two.” Genie carries the quantity through reloads, asks users to repeat unclear requests and requires fresh approval after changes. Added multi-turn browser, API and recovery tests.
 
 - Reduced Genie database round trips, overlapped cart and checkpoint reads on restore and removed the browser’s 40 ms pause per text chunk. Added a [local latency benchmark](TESTING.md#genie-latency). No migration or configuration change is required for this patch.

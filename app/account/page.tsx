@@ -80,7 +80,7 @@ function Preferences({ profile }: { profile: Profile | null }) {
         </label>
       </div>
       <label>
-        Demo delivery address
+        Delivery address
         <input
           name="address"
           required
@@ -298,9 +298,9 @@ export default function Home() {
                   </h1>
                   <p className="intro">
                     {account
-                      ? "Use fictional details for this demo. Delivery estimates use the centre of your city."
+                      ? "Delivery is simulated. Use a fictional address in your city."
                       : signup
-                        ? "Set your food preferences for the demo."
+                        ? "Set your food preferences."
                         : "Sign in to manage your food preferences."}
                   </p>
                   <form

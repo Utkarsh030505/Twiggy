@@ -847,6 +847,7 @@ body:has(dialog[open]) {
 }
 
 .recentOrder {
+  position: relative;
   background: #fff6ed;
   border: 1px solid #f6dfca;
   border-radius: 18px;
@@ -956,4 +957,149 @@ body:has(dialog[open]) {
  .market .ask{gap:4px;padding-left:14px}
  .market .ask input{min-width:0}
  .market .ask>svg{display:none}
+}
+
+.checkout {
+  margin-block: 16px 24px;
+  font-variant-numeric: tabular-nums;
+}
+.checkout .actions {
+  flex-wrap: wrap;
+}
+.checkout button {
+  flex: 1 1 145px;
+  margin-top: 0;
+}
+.checkout p {
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+
+.recentOrder:has(.dismissOrder) {
+  padding-right: 52px;
+}
+.dismissOrder {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.dismissOrder:hover {
+  background: #ffe5ce;
+}
+.chatDrawer {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 16px;
+}
+.chatDrawer > * {
+  flex: none;
+}
+.chatDrawer .recentOrder {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding: 10px 12px;
+  margin: 0 0 8px;
+  border-radius: 14px;
+}
+.chatDrawer .recentOrder:has(.dismissOrder) {
+  padding-right: 50px;
+}
+.chatDrawer .orderSummary {
+  gap: 9px;
+  flex: 1 1 174px;
+}
+.chatDrawer .orderIcon {
+  width: 36px;
+  height: 36px;
+}
+.chatDrawer .orderSummary h3 {
+  font-size: 15px;
+}
+.chatDrawer .orderSummary p {
+  margin: 0;
+  font-size: 13px;
+}
+.chatDrawer .orderActions {
+  margin: 0;
+  flex: 1 0 auto;
+  gap: 4px;
+}
+.chatDrawer .orderActions button {
+  flex: 1 0 auto;
+  min-height: 40px;
+}
+.chatDrawer .orderActions span span {
+  display: none;
+}
+.chatDrawer .feed {
+  flex: 1 0 124px;
+  max-height: none;
+  padding: 0 5px 6px 0;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.chatDrawer .feed .trace {
+  margin-bottom: 4px;
+  overflow-wrap: anywhere;
+}
+.chatBasket {
+  overflow: auto;
+  max-height: 30dvh;
+  border-block: 1px solid var(--edge);
+  scrollbar-width: thin;
+}
+.chatBasket .basket {
+  border: 0;
+  padding: 10px 0;
+  margin: 0;
+}
+.chatBasket .item {
+  padding: 8px 0;
+}
+.chatBasket .basket .row,
+.chatBasket .groupBox {
+  margin-top: 6px;
+}
+.market .chatDrawer .ask.reply {
+  position: relative;
+  margin-top: 12px;
+  box-shadow: none;
+}
+
+.orderPicker {
+  display: flex;
+  align-items: center;
+  flex: 0 0 100%;
+  min-width: 0;
+  gap: 10px;
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.orderPicker select {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 8px;
+  background: white;
+  border: 1px solid #edc6ac;
+  border-radius: 12px;
+  color: inherit;
+  text-overflow: ellipsis;
+}
+.chatDrawer .orderPicker {
+  margin: 0;
+}
+.recentOrder:has(.orderPicker) .dismissOrder {
+  top: auto;
+  bottom: 10px;
+  transform: none;
 }

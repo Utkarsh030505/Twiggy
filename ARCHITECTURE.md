@@ -58,7 +58,11 @@ For incomplete cart edits the pending decision saves the validated plan, missing
 
 Vague input prompts a repeat request. The graph keeps an unresolved count through unclear answers and treats a changed cart as a reason to start the request again. New free-form input is interpreted separately from the old message. Earlier checkpoints with a recognizable quantity command can still recover it from the saved text.
 
-Genie reads the session, budget, active preview ID and, on restore, the latest receipt in one owner-scoped query. The server keeps these identifiers out of the model and sends only the public conversation state to the browser. During restore the cart read can overlap checkpoint loading. The session version and busy lease still serialize replies. Each write checks current commerce data. A preview snapshot alone cannot authorize placement.
+The cart’s **Place order** path uses authenticated `POST /api/checkout` with the same commerce preview and placement functions as MCP. It avoids chat, LangGraph and Gemini for preview, amount acknowledgement, dismissal and final placement. A cart-specific digest identifies the current preview without exposing its raw UUID. The server resolves that reference against the owner’s cart, then checks the ID under lock. A changed cart, consumed ID or expired snapshot cannot authorize a purchase. **Review order** still uses Genie. Both paths share one active preview per cart.
+
+The latest receipt supports recovery. Tracking has a separate selection. On restore a single owner-scoped query returns all active deliveries and the latest eight receipts, serialized through the public order schema. The browser sends a selected order UUID only with Track or Cancel order. The graph calls `track_order` against the authenticated owner. Cancellation binds that receipt ID to the pending decision and requires separate confirmation before `cancel_order`. A different selection cannot redirect a pending approval. Order outputs include the restaurant name from the original checkout snapshot.
+
+Genie reads the session, budget, active preview ID and latest receipt in one owner-scoped query. The server keeps these identifiers out of the model and sends only the public conversation state to the browser. During restore the cart read can overlap checkpoint loading. The session version and busy lease still serialize replies. Each write checks current commerce data. A preview snapshot alone cannot authorize placement.
 
 PostgreSQL parameters with known types avoid extra type discovery on the transaction pooler. Cart operations lock the cart first, acquire the shared catalogue lock, then read profile and lines together in a fresh statement so a preceding edit is visible.
 
@@ -72,12 +76,14 @@ The remaining sections describe the full target. The current UI sends text or a 
 flowchart TD
     User[Genie browser] -->|Message or feedback| Chat[Authenticated chat route]
     Chat -->|Question, preview or result| User
-    User -->|Web session| API[Commerce and profile routes]
+    User -->|Session or demo token| API[Cart checkout and profile routes]
+    Guest[Group guest] -->|Invite link| Group[Group route]
+    Group -->|Limited cart edits| Commerce
     Chat -->|Start or resume owned thread| Graph[LangGraph StateGraph]
     Graph -->|Interrupt or progress| Chat
     Graph <-->|Save and load| Saver[PostgresSaver]
     Saver -->|Private checkpoint schema| DB[(Supabase Postgres)]
-    Graph -->|Minimal synthetic request| Model[Gemini 3.5 Flash-Lite]
+    Graph -->|Request text and cart summary| Model[Gemini 3.5 Flash-Lite]
     Model -->|Proposed actions| Graph
     Graph -->|Request-scoped SDK client| MCP[Shared MCP tools]
     Client[Inspector or external assistant] -->|User bearer| Public[Public /mcp]
@@ -93,30 +99,43 @@ flowchart TD
     Identity --> DB
 ```
 
-Host these modules in one Next.js deployment. Genie performs all commerce actions through its request-scoped MCP client. Direct MCP clients keep their own conversation and feedback UI. They use the same eight tools and server-side checks without invoking LangGraph or Gemini. No new public MCP tool is needed. Never let a generated argument choose a user, host, credential, thread or database query.
+Host these modules in one Next.js deployment. Genie uses its request-scoped MCP client for tool calls. The browser checkout route calls the same commerce functions directly. Restoring the tracking list uses one owner-scoped read. Direct MCP clients keep their own conversation and feedback UI. They use the same eight tools and server-side checks without invoking LangGraph or Gemini. No new public MCP tool is needed. Never let a generated argument choose a user, host, credential, thread or database query.
 
 ## 2. Identity and storage
 
-- **Browser.** Supabase Auth handles password signup and login. Use a verified server-side session, secure cookies and origin checks on mutations. For synthetic demo accounts, allow password signup without email confirmation if external mail is unavailable. Label emails unverified and never treat them as proof of identity. Scope by internal ID.
+- **Browser.** Supabase Auth handles password signup and login. Use a verified server-side session, secure cookies and origin checks on mutations. The temporary demo gets an evaluation identity through the public token route. It does not create a Supabase password account. Scope by internal ID.
 - **Test users.** The public token route validates the exact profile, creates a fresh application user and empty cart on every call and returns only an opaque bearer. No pre-existing account, email, browser cookie or Gemini call is needed. Rate-limit issuance while allowing a full evaluation run.
-- **MCP.** Issue random, revocable, audience-scoped credentials. Store only a digest, user, scope and expiry. Evaluation tokens expire after 60 minutes. Verify on every request. For Genie, discard the bound client after each turn. Never cache an identity across requests.
+- **MCP.** Issue random, revocable credentials. Store the digest, owner, expiry and optional revocation timestamp. Evaluation tokens expire after 60 minutes. Verify on every request. For Genie, discard the bound client after each turn. Never cache an identity across requests.
 - **Isolation.** Use a private application schema and a restricted database role. Set the authenticated user inside each SQL transaction. Enforce owner predicates and row-level policies for private rows. Do not expose writable commerce tables through an alternate public data API. Reject invalid origins when provided and never log bearer values.
 
 ## 3. Relational model
 
-| Records | Properties and invariants |
-| --- | --- |
-| Users, profiles, credentials | Unique user ID, optional unique web identity, city and demo address coordinates, diet, allergen set, default budget, profile revision and expiring token digests |
-| Restaurants and dishes | Preserve source IDs, location, hours, open flag, price band, ratings, cuisine, ingredient flags, spice, price and prep time. Every dish belongs to one restaurant. |
-| Carts and cart lines | One active cart per user, one restaurant per cart, a monotonically increasing revision and one positive quantity per dish |
-| Previews | Owner, cart and profile revisions, item and amount snapshot, destination, request limits, review stage, expiry, consumption and linked order |
-| Orders and order lines | Owner, immutable item/price/address snapshots, unique source preview, creation time, milestone times and cancellation timestamp |
-| Conversation and pending decision | Owner, conversation ID, unique opaque LangGraph thread ID, active interrupt ID, version, decision type, allowed responses and protected preview reference. One open decision per thread. |
-| LangGraph checkpoints | Private saver tables hold graph state and pending tasks. Read through the server after checking conversation ownership. |
-| Feedback and operation receipts | Unique owner, thread and reply ID, claimed interrupt, outcome and stable operation ID for each write. A retried action resolves to the original outcome. |
-| Usage counters | Shared provider-day and rolling-minute usage, redacted request metadata and per-user abuse limits. No raw prompts or credentials. |
+The application tables live in `twiggy`. The [foundation](db/001_foundation.sql), [commerce](db/002_commerce.sql), [Genie](db/003_genie.sql) and [group](db/004_groups.sql) migrations define the following data model.
 
-Index restaurant city and availability, dish restaurant ID, credential digest, active cart owner, order owner and date. Store monetary values as integer paise and expose whole rupees for this catalogue. Keep migrations and repeatable seed loading separate from request handling.
+| Tables | Relationships and invariants |
+| --- | --- |
+| `users`, `profiles`, `credentials` | A web or evaluation owner has one profile and can have multiple credential digests. Profile revisions protect checkout when delivery details or dietary preferences change. |
+| `restaurants`, `dishes` | One restaurant has many dishes linked by `restaurant_id`. Source IDs are preserved. The restricted login cannot select restaurant descriptions. |
+| `carts`, `cart_lines` | One cart per owner. Each line is keyed by owner and dish. Commerce enforces a single restaurant. The cart stores its revision, restrictions, preview JSON, unique preview UUID and expiry. An edit clears the preview. |
+| `orders` | Many orders per owner. Each has a unique confirmation ID, an immutable JSON snapshot of items, prices and destination, placement time and optional cancellation time. Simulated milestones are derived from elapsed time. |
+| `edit_receipts` | Owner and operation ID identify a stored edit request and result. Reusing an ID with different arguments fails. |
+| `sessions`, `conversations` | Genie uses one session per owner with public conversation ID, private thread ID, version, reply IDs and a busy lease. The original conversation mapping supports the standalone checkpoint check. |
+| `twiggy_graph` checkpoint tables | The LangGraph saver persists messages, tasks and pending decisions by private thread ID. The server resolves ownership before accessing state. |
+| `group_links` | One active invite per host. A unique token digest is bound to a restaurant and expiry. Guests cannot approve checkout. |
+| `issuance`, `model_usage` | Issuance counts requests by bucket and minute. Model request timestamps support shared minute and daily limits. Neither table stores raw prompts. |
+
+Catalogue prices and profile budgets use integer paise. Tools expose whole rupees for the supplied catalogue. The owner and placement-time index supports recent order queries.
+
+### Engineering trade-offs
+
+| Choice | Benefit | Cost or limitation |
+| --- | --- | --- |
+| One Next.js deployment with a process-local MCP transport | Genie and remote clients share schemas and commerce checks without an extra network hop for every internal tool call. | Internal requests do not exercise the public bearer boundary. The standalone SDK check covers it. |
+| PostgreSQL checkpoints and row locks | Approval survives reloads and competing cart writes serialize. | Database round trips affect latency. An interrupted worker can hold a session lease for up to 150 seconds. |
+| City-centre coordinates and a time-based simulator | Reproducible delivery estimates and order stages without maps or dispatch infrastructure. | Street addresses do not change routing. Tracking is a simulation refreshed on request. |
+| Model proposes intent, code validates and asks for consent | Tool execution and safety checks remain deterministic. | Unclear or unsupported requests may require another turn. The recorded evaluation includes failures. |
+
+See [TRADEOFFS.md](TRADEOFFS.md) for the full decision log.
 
 ## 4. Catalogue, address and ETA rules
 
@@ -274,6 +293,6 @@ Interpret synthetic user text through bounded Gemini function calls. Validate pr
 
 For a swap to something less spicy, keep the same exclusions and require a strictly lower spice level. If there is no safe option, explain the constraint and offer a safe alternative without changing the cart. Stop on quota errors, malformed output or exhausted steps before any unapproved action.
 
-Persist simulated timestamps at placement. Start at PLACED and advance to ACCEPTED after 15 seconds, PREPARING after 30, OUT_FOR_DELIVERY after 60 and DELIVERED after 90. Show the demo clock separately from the delivery estimate. Allow cancellation only while PLACED or ACCEPTED. Resolve races using database time. CANCELLED and DELIVERED are terminal.
+Persist the placement timestamp and derive simulated stages from database time. Start at PLACED and advance to ACCEPTED after 15 seconds, PREPARING after 30, OUT_FOR_DELIVERY after 60 and DELIVERED after 90. Show the demo clock separately from the delivery estimate. Allow cancellation only while PLACED or ACCEPTED. Resolve races using database time. CANCELLED and DELIVERED are terminal.
 
-After mandatory tests pass, refine the tool trace, suggest a previous delivered order only to its owner after revalidation, and push status changes to chat with authenticated SSE. Reconnect using current persisted state. Never auto-order a remembered dish.
+Tracking refreshes on request and when the drawer reopens. Preference learning and server-pushed status updates remain unimplemented.
